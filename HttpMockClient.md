@@ -13,9 +13,9 @@
 <p>&lt;/aside&gt;</p>
 <p>To set up my development environment, I downloaded and set up Java 11 and added <code>Mockito</code> to the project via <code>build.gradle</code>  (but since I often have to use Maven, I included instructions for pom.xml as well). I used <code>Mockito</code> to create mock objects and define their behavior, then used <code>CompletableFuture</code> with the <code>HttpClient</code> to make asynchronous HTTP requests. I also covered best practices for using <code>Mockito</code>, and practical applications of this knowledge.</p>
 <p>This developer notebook entry provides a high-level overview of how to use <code>Mockito</code> and <code>CompletableFuture</code> in Java 11 to create a mock HTTP client. I also cover setting up your development environment, creating basic <code>Mockito</code> mock objects, and using <code>CompletableFuture</code> with the <code>HttpClient</code> to make asynchronous HTTP requests. The tutorial also covers best practices for using <code>Mockito</code>, common pitfalls to avoid, and practical applications of this knowledge. By the end of the tutorial, you will have a solid foundation in using <code>Mockito</code> to create mock objects and test your Java code effectively.</p>
-<p>&lt;aside&gt;
+<p><div>
 💡 If you are an old Mockito pro, or perhaps you love EasyMock, I’d love to hear your ideas. Feel free to tell me that I am doing it wrong. 🙂 Constructive criticism is appreciated, and un-constructive criticism is tolerated.</p>
-<p>&lt;/aside&gt;</p>
+<p></div></p>
 <p>Let’s try to cover the following concepts.</p>
 <h3>1. Overview</h3>
 <ul>
