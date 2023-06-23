@@ -429,19 +429,17 @@ I was considering different frameworks for testing JAI, [[the Java Open AI API C
 
 Ultimately, I decided to use [[Mockito](https://site.mockito.org/)](https://site.mockito.org/) and [[CompletableFuture](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/concurrent/CompletableFuture.html)](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/concurrent/CompletableFuture.html) to create a mock HTTP client. Recently, I was on several projects that used WireMock and Testcontainers, and while useful for integration testing, the combination makes the unit testing crawl—too slow for my attention span. 
 
-<aside>
+
 💡 Wiremock, Testcontainers, and Awaitility are all possible topics for future developer notebook articles. I am interested in them and have used them quite a bit for other projects
 
-</aside>
 
 To set up my development environment, I downloaded and set up Java 11 and added `Mockito` to the project via `build.gradle`  (but since I often have to use Maven, I included instructions for pom.xml as well). I used `Mockito` to create mock objects and define their behavior, then used `CompletableFuture` with the `HttpClient` to make asynchronous HTTP requests. I also covered best practices for using `Mockito`, and practical applications of this knowledge.
 
 This developer notebook entry provides a high-level overview of how to use `Mockito` and `CompletableFuture` in Java 11 to create a mock HTTP client. I also cover setting up your development environment, creating basic `Mockito` mock objects, and using `CompletableFuture` with the `HttpClient` to make asynchronous HTTP requests. The tutorial also covers best practices for using `Mockito`, common pitfalls to avoid, and practical applications of this knowledge. By the end of the tutorial, you will have a solid foundation in using `Mockito` to create mock objects and test your Java code effectively.
 
-<aside>
+
 💡 If you are an old Mockito pro, or perhaps you love EasyMock, I’d love to hear your ideas. Feel free to tell me that I am doing it wrong. 🙂 Constructive criticism is appreciated, and un-constructive criticism is tolerated.
 
-</aside>
 
 Let’s try to cover the following concepts. 
 
@@ -526,10 +524,9 @@ The `HttpClient` is a Java API that you can use to make HTTP requests, and it co
 
 JSON is a simple format for exchanging data, and we use it for request bodies and response bodies, and it has become the sort or de facto standard. Since the Open AI  API uses JSON, and I am writing a Java Open AI API Client lib, we use JSON. HTTP is a protocol for transferring hypertext documents, such as web pages. HTTP methods are used to define the actions that can be performed on a resource. Some commonly used HTTP methods include POST, GET, PUT, and DELETE. (We use [[JParse to parse our JSON](https://github.com/nats-io/jparse)](https://github.com/nats-io/jparse) for JAI and the examples below. The author of JParse is one of my favorite developers.).
 
-<aside>
+
 💡 Technically Open AI API does not actually use compliant JSON because some of their payloads use numbers for attribute keys in objects, which is forbidden by the JSON spec, but unless you wrote multiple JSON parsers (streaming, byte array, UTF-8, event-based, recursive descent, index overlay, etc.), you might not know this. 😃
 
-</aside>
 
 # 2. Setting up the environment
 
@@ -561,10 +558,9 @@ You need to set up your development environment to use Mockito with HttpClient i
 
 Brew and Chocolately are nice, but sdk-man is a must for managing Java compilers and build tools (etc.).
 
-<aside>
+
 💡 If you do a lot of JVM based projects, then please use SDK Man for maven, Java SDKs, Gradle, etc. Don’t use other package managers, because they are not as up to date.
 
-</aside>
 
 ## Setting up the IDE and Creating a new Java project
 
@@ -577,10 +573,9 @@ Choose your favorite IDE and install it. For this tutorial, we will use IntelliJ
 3. Select new gradle project (or maven)
 4. Enter a project name and location, and click "Finish".
 
-<aside>
+
 💡 I’d like to include other instructions for other IDEs, but I mostly use IDEA. I buy a full license too. It is a great tool if you are professional developer. It is worth the money.
 
-</aside>
 
 ## Adding Mockito to the project via build.gradle or pom.xml
 
@@ -687,7 +682,7 @@ The **`verify()`** method ensures that a method was called on a mock. In this ca
 
 This is a straightforward example. Mockito is robust and provides much more functionalities, such as argument matchers, spying on real objects, and more, but this should serve as a good starting point.
 
-<aside>
+<div>
 💡 Get more information about Mockito
 
 By mastering the basics of Mockito, you can write more efficient and scalable tests for your software. To learn more about Mockito, refer to the following resources:
@@ -697,7 +692,7 @@ By mastering the basics of Mockito, you can write more efficient and scalable te
 - Mockito Tutorial - Tutorialspoint [[(Tutorialspoint3)](https://www.tutorialspoint.com/mockito/index.htm)](https://www.tutorialspoint.com/mockito/index.htm)
 - Mockito Tutorial: Mockito Framework for Mocking in Unit Testing - Software Testing Help [[(softwaretestinghelp)](https://www.softwaretestinghelp.com/mockito-tutorial/)](https://www.softwaretestinghelp.com/mockito-tutorial/)
 
-</aside>
+</div>
 
 In summary, Mockito is a framework that simplifies software testing by allowing you to define the output of certain method calls. Here are the key points:
 
@@ -723,10 +718,10 @@ In summary, Mockito is a framework that simplifies software testing by allowing 
 | Exceptional handling | The ability to deal with errors in any stage of the asynchronous computation |
 | Pipeline | A sequence of stages through which a task passes |
 
-<aside>
+<div>
 💡 How does Mockito actually work? Do they use reflection? Do they use [[bytecode](https://blogs.oracle.com/javamagazine/post/runtime-code-generation-with-byte-buddy)](https://blogs.oracle.com/javamagazine/post/runtime-code-generation-with-byte-buddy) generation and special [[classloaders](https://www.baeldung.com/java-classloaders)](https://www.baeldung.com/java-classloaders)? No. Not al all! It is all magic and witchcraft. They would likely all burn if this were done during the [[Salem Witch Trials](https://en.wikipedia.org/wiki/Salem_witch_trials)](https://en.wikipedia.org/wiki/Salem_witch_trials). Enjoy the magic! While it lasts!
 
-</aside>
+</div>
 
 # **5. Basics of CompletableFuture**
 
@@ -760,10 +755,10 @@ Here are some examples of how you could use `CompletableFuture`:
 
 A `CompletableFuture` object can be seen as a promise of a computation result in the future. Why didn’t they call it a Promise? One thread sets the value for the computation at some point, and other threads can wait for the computation to finish and retrieve the result.
 
-<aside>
+<div>
 💡 Why didn’t they call a `CompletableFuture` a `Promise` instead? What is this JavaScript? We [[can’t call it that](https://github.com/advantageous/reakt)](https://github.com/advantageous/reakt)?! I knew this guy who wrote Promise lib for Java. He did it before [[Vert.x did it](https://vertx.io/docs/apidocs/io/vertx/core/Promise.html)](https://vertx.io/docs/apidocs/io/vertx/core/Promise.html). But he is a real troll. 🙂
 
-</aside>
+</div>
 
 A simple usage of CompletableFuture would look like:
 
@@ -787,10 +782,10 @@ In this example, **`CompletableFuture.supplyAsync()`** is used to create a Compl
 
 `CompletableFuture` is a tool used in modern Java applications to manage long-running tasks that typically block, particularly those involving IO operations like reading files or making network requests. It facilitates non-blocking, responsive applications, making them more efficient and faster.
 
-<aside>
+<div>
 💡 Keep in mind this is long-running in computer [[speak](https://gist.github.com/jboner/2841832)](https://gist.github.com/jboner/2841832).
 
-</aside>
+</div>
 
 `CompletableFuture` provides methods for chaining multiple stages of a task pipeline, where each stage executes upon completion of the previous stage. You can also combine multiple `CompletableFuture`s into a single `CompletableFuture`, which completes when all source futures are complete.
 
@@ -798,7 +793,7 @@ Moreover, `CompletableFuture` enables exceptional handling capabilities, allowin
 
 In summary, you should use `Promises`, umm, err,  `CompletableFuture` when executing tasks asynchronously, especially in IO-heavy applications, to make them more responsive and efficient.
 
-<aside>
+<div>
 💡 Is CompletableFuture in your Future?
 
 I’d say it is very Promising! Get it! 🙂 
@@ -813,7 +808,7 @@ By mastering the basics of `CompletableFuture`, you can write more efficient and
 - [[Guide To CompletableFuture](https://www.baeldung.com/java-completablefuture)](https://www.baeldung.com/java-completablefuture) - A comprehensive guide to `CompletableFuture`, including examples of how to use `CompletableFuture` with HTTP, databases, and more.
 - [[CompletableFuture in Java with Examples](https://xperti.io/blogs/completablefuture-in-java/)](https://xperti.io/blogs/completablefuture-in-java/) - Tutorial that covers the basics of CompletableFuture and provides examples of how to use `CompletableFuture` in real-world scenarios.
 - [[CompletableFuture: A new era of asynchronous programming](https://levelup.gitconnected.com/completablefuture-a-new-era-of-asynchronous-programming-86c2fe23e246)](https://levelup.gitconnected.com/completablefuture-a-new-era-of-asynchronous-programming-86c2fe23e246) - An introduction to `CompletableFuture` and how it can be used to write more efficient and scalable code.
-</aside>
+</div>
 
 In summary, `CompletableFuture` is a Java class representing asynchronous tasks and offering async functionality on top of `Future`s. It can be used when asynchronous tasks are needed, such as making HTTP requests, processing database queries, or running lengthy tasks. We have explained how `CompletableFuture` works in Java, where and why to use it, and provided examples. We have also provided guidance on writing code to manage “long-running tasks” like IO operations.
 
@@ -842,10 +837,10 @@ Here are some key concepts to keep in mind about `CompletableFuture`.
 | CompletableFuture.anyOf() | A method used to combine multiple CompletableFutures into a single CompletableFuture that completes when any of the source futures complete. |
 | CompletableFutures vs. callbacks | CompletableFutures offer a more concise and composable way to handle asynchronous tasks than callbacks. |
 
-<aside>
+<div>
 💡 [[I like turtles.](https://www.youtube.com/watch?v=CMNry4PE93Y)](https://www.youtube.com/watch?v=CMNry4PE93Y)
 
-</aside>
+</div>
 
 # 5**. Basics of HttpClient in Java 11**
 
@@ -853,10 +848,10 @@ Here are some key concepts to keep in mind about `CompletableFuture`.
 
 Finally, Java got its very own HttpClient. It only took what, like, 15 years! The `HttpClient` class in Java 11 provides a simple way to make HTTP requests. You can use the `sendAsync()` method to request a simple HTTP. This method takes an `HttpRequest` object as an argument and returns a `CompletableFuture` object. The `CompletableFuture` object will be completed with the response from the HTTP request.
 
-<aside>
+<div>
 💡 While Python and other languages always came with batteries included, sporting needed things like JSON parser and HTTPClients years before Java, you must remember when Java came out to the world, people were still paying for generic collections libs for C++ back when Java came with Java collections included. (Generics came later). James Gosling is a hero. Java has evolved into a batteries-included platform. It just took a while. I struggled when writing JAI, which HttpClient to use because there are so many good alternatives since Java only recently shipped with a decent one. I. would have picked Vert.x because that is my IO lib of choice. I like OKHttp too. I have used the Apache one on occasion. Initially, I decided to use the built-in one for now. But one day, I will want it to work more seamlessly in the Vert.x environment or Spring, and I might make the HttpClient implementation pluggable, but that is a conversation for another developer notebook.
 
-</aside>
+</div>
 
 For example, the following code makes a simple HTTP GET request to the `https://www.google.com` URL:
 
@@ -1019,7 +1014,7 @@ Above we use the  `OpenAIClient` class to request the OpenAI API using the `chat
 
 The `ClientResponse` is used to retrieve the `ChatResponse`, which is used to retrieve a list of `Choice` objects f[[rom the Open AI API.](https://platform.openai.com/docs/api-reference/chat)](https://platform.openai.com/docs/api-reference/chat) If an exception is present in the `ClientResponse` object, it is printed to the console. Finally, a status message in the `ClientResponse` object is printed to the console along with the status code.
 
-<aside>
+<div>
 💡 Want to learn more about HttpClient
 
 By mastering the basics of HttpClient in Java 11, you can write more efficient and scalable code for sending HTTP requests and handling responses. To learn more about HttpClient in Java 11, refer to the following resources:
@@ -1029,7 +1024,7 @@ By mastering the basics of HttpClient in Java 11, you can write more efficient a
 - [[Introduction to HTTP Client in Java 11](https://blog.knoldus.com/introduction-to-http-client-in-java-11/)](https://blog.knoldus.com/introduction-to-http-client-in-java-11/)
 - [[Java HttpClient - Scaler Topics](https://www.scaler.com/topics/httpclient-java/)](https://www.scaler.com/topics/httpclient-java/)
 - [[Introduction to the Java HTTP Client](https://openjdk.org/groups/net/httpclient/intro.html)](https://openjdk.org/groups/net/httpclient/intro.html)
-</aside>
+</div>
 
 In conclusion, the `HttpClient` class in Java 11 provides a simple way to request HTTP. You can use the `sendAsync()` method to request a simple HTTP. This method takes an `HttpRequest` object as an argument and returns a `CompletableFuture` object. The `CompletableFuture` object will be completed with the response from the HTTP request. The `HttpResponse` object returned by the `sendAsync()` method contains information about the response, such as the status code and the body. The `body()` method of the `HttpResponse` object can be used to get the body of the response. You can use `CompletableFuture` is used to perform asynchronous tasks, which is perfect for making HTTP requests.
 
@@ -2031,10 +2026,10 @@ This should seem familiar by now.
 11. The `verify()` statements verify the response from the chatAsync method.
 12. The `verify()` statement verifies that the mock HttpClient was called once.
 
-<aside>
+<div>
 💡 Ask yourself: When writing tests with Mockito, did we use the "Given-When-Then" style? First, set up the test by creating mock objects and defining behavior with stub methods. Then, invoke the method being tested on the class under test. Finally, assert the results. Did we do this for this test? See if you can identify each step.
 
-</aside>
+</div>
 
 # Conclusion
 
@@ -2069,7 +2064,7 @@ Finally, we covered testing asynchronous calls with Mockito, including an explan
 
 Following the examples and explanations in this article, you should now understand how to use Mockito to test synchronous and asynchronous code and set up a test environment for your applications.
 
-<aside>
+<div>
 💡 Remember: When writing tests with Mockito, you can arrange behavior in a "Given-When-Then" style. First, set up the system for the test by creating mock objects and defining behavior with stub methods. Then, invoke the method being tested on the class under test. Finally, assert that specific results have occurred.
 
-</aside>
+</div>
