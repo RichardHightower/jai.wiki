@@ -4,7 +4,7 @@
 
 As artificial intelligence and chatbots continue to gain popularity, integrating functions into chat conversations is becoming increasingly important. Functions are small units of code that can be reused and embedded into larger programs to perform a specific task. In this blog post, we will discuss how to implement and integrate functions into ChatGPT conversations using JAI, a Java Open AI API client. This guide will define a function, handle function callbacks, and mix function results with content/context returned from the function to enhance ChatGPTs’ response with your domain. Additionally, we will provide an example implementation of a weather-related function and its integration into a larger program using a function map.
 
-This developer notebook guides implementing and integrating functions into a ChatGPT conversation with [[JAI, a Java Open AI API client](https://github.com/RichardHightower/jai)](https://github.com/RichardHightower/jai). It covers everything from defining a function to handling function callbacks and mixing the results with the content/context returned. In addition, the guide includes an example implementation of a weather-related function and its integration into a larger program using a function map.
+This developer notebook guides implementing and integrating functions into a ChatGPT conversation with [JAI, a Java Open AI API client](https://github.com/RichardHightower/jai). It covers everything from defining a function to handling function callbacks and mixing the results with the content/context returned. In addition, the guide includes an example implementation of a weather-related function and its integration into a larger program using a function map.
 
 The latest models (**`gpt-3.5-turbo-0613`** and **`gpt-4-0613`**) have been fine-tuned to detect when a function should be called based on the input, and to respond with JSON that follows the function signature. However, this power also comes with great responsibility due to potential risks. Users must build some user confirmation before taking actions on behalf of users that could impact the world (such as sending an email, posting political views online, buying something, etc.).
 
@@ -35,10 +35,10 @@ We will use the classic example of implementing a function into a ChatGPT conver
 
 The basic steps for function calls is:
 
-1. Call the ChatGPT chat with the user query and a set of functions defined in the [[functions parameter](https://platform.openai.com/docs/api-reference/chat/create#chat/create-functions)](https://platform.openai.com/docs/api-reference/chat/create#chat/create-functions).
+1. Call the ChatGPT chat with the user query and a set of functions defined in the [functions parameter](https://platform.openai.com/docs/api-reference/chat/create#chat/create-functions).
 2. ChatGPT can choose to call a function. ChatGPT selects this function by returning a `functionCall` from a message (from a choice). The `functionaCall` arguments is in a JSON object that you must deserialize. 
 3. From the `functionaCall` you call a function in your code with the arguments provided, and get a function response. 
-4. Call the ChatGPT again by appending the function response as a new message, and let the model summarize the results back to the user.
+4. Call the ChatGPT again by appending the function response as a new message, and let the model summarize the results to the user.
 
 ## Code breakdown
 
