@@ -213,7 +213,7 @@ This **`runConversation()`**demonstrates using the ChatGPT model to run a conver
 6. Additional configuration and functionality can be added to the **`chatBuilder`**, although the snippet provided does not show these details.
 7. Finally, the **`functionalCall()`** method is called on the **`chatBuilder`** with the parameter **`ChatRequest.AUTO`**. This indicates that the ChatGPT model should automatically handle any functional calls made during the conversation.
 
-### 1.2 And include the set of functions defined in the [[functions parameter](https://platform.openai.com/docs/api-reference/chat/create#chat/create-functions)](https://platform.openai.com/docs/api-reference/chat/create#chat/create-functions).
+### 1.2 And include the set of functions defined in the [functions parameter](https://platform.openai.com/docs/api-reference/chat/create#chat/create-functions).
 
 ```java
 private static FunctionDef getFunctionDefinition() {
@@ -428,7 +428,7 @@ The **`handleFunctionCallback`** handles the function callback response received
 
 It is useful to look at the actual messages going to and fro ChatGPT to fully grok this example. 
 
-1) Call the ChatGPT chat with the user query and a set of functions defined in the [[functions parameter](https://platform.openai.com/docs/api-reference/chat/create#chat/create-functions)](https://platform.openai.com/docs/api-reference/chat/create#chat/create-functions).
+1) Call the ChatGPT chat with the user query and a set of functions defined in the [functions parameter](https://platform.openai.com/docs/api-reference/chat/create#chat/create-functions).
 
 Here is the initial message that we send to Chat GPT:
 
@@ -562,6 +562,6 @@ Once the function generates the response, we explain how to call the ChatGPT aga
 
 We also included an example implementation of a weather-related function and its integration into a larger program using a function map. The function map associates function names with their respective implementations for easy access in a ChatGPT conversation.
 
-Overall, this guide explains how to implement and integrate functions into a ChatGPT conversation, from defining a function to handling function callbacks and mixing the results with the content/context returned from the function.
+Overall, this guide explains how to implement and integrate functions into a ChatGPT conversation, from defining a function to handling function callbacks and mixing the results with the content/context returned.
 
-**As artificial intelligence and chatbots continue to gain popularity, integrating functions into chat conversations is becoming increasingly important. Functions are small units of code that can be reused and embedded into larger programs to perform a specific task. In this blog post, we will discuss how to implement and integrate functions into ChatGPT conversations using JAI, a Java Open AI API client. This guide will define a function, handle function callbacks, and mix function results with content/context returned from the function. Additionally, we will provide an example implementation of a weather-related function and its integration into a larger program using a function map.**
+As artificial intelligence and chatbots continue to gain popularity, integrating functions into chat conversations is becoming increasingly important. Functions are small units of code that can be reused and embedded into larger programs to perform a specific task. In this blog post, we will discuss how to implement and integrate functions into ChatGPT conversations using JAI, a Java Open AI API client. This guide will define a function, handle function callbacks, and mix function results with content/context returned from the function. Also, we'll be able to provide an example of a weather-related function and its integration into a larger program using a function map.
