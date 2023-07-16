@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant Client as com.cloudurable.jai.OpenAIClient
+    participant HttpRequest
+    participant HttpResponse
+    participant CompletableFuture
+
+    Client->>HttpRequest: createRequestBuilderWithJsonBody("/embeddings").POST(HttpRequest.BodyPublishers.ofString(jsonRequest))
+    HttpRequest-->>Client: requestBuilder
+    Note over Client: Build and send the HTTP request
+    Client->>HttpRequest: requestBuilder.build()
+    HttpRequest-->>Client: request
+    Client->>HttpResponse: httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+    HttpResponse-->>Client: response
+    Client->>CompletableFuture: thenApply()
+    CompletableFuture-->>Client: getEmbeddingResponse(embeddingRequest, response)
+    Client->>CompletableFuture: exceptionally()
+    CompletableFuture-->>Client: getErrorResponseForEmbeddingRequest(e, embeddingRequest)
+    Client->>CompletableFuture: embeddingAsync()
+    CompletableFuture-->>Client: ClientResponse<EmbeddingRequest, EmbeddingResponse>

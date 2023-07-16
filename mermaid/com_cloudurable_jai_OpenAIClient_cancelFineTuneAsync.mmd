@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant SE as Software Engineer
+    participant OAIC as OpenAIClient
+    participant HRB as HttpRequest.Builder
+    participant HR as HttpRequest
+    participant HC as httpClient
+    participant HBR as HttpResponse.BodyHandlers
+    participant FTDD as FineTuneDataDeserializer
+    participant CFTR as CompletableFuture<FineTuneData>
+    
+    SE->>OAIC: cancelFineTuneAsync(id: String)
+    OAIC->>HRB: createRequestBuilder(path: String)
+    HRB->>HR: POST(HttpRequest.BodyPublishers.ofString(""))
+    HR->>HC: build()
+    OAIC->>HC: sendAsync(request, HttpResponse.BodyHandlers.ofString())
+    HC->>HBR: ofString()
+    HC-->>OAIC: response
+    OAIC->>FTDD: deserialize(response.body())
+    FTDD-->>OAIC: fineTuneData
+    OAIC->>CFTR: CompletableFuture.completedFuture(fineTuneData)
+    CFTR-->>SE: CompletableFuture<FineTuneData>
+    
+    alt Exception
+      OAIC->>CFTR: CompletableFuture.failedFuture(e)
+      CFTR-->>SE: CompletableFuture<FineTuneData>
+    end

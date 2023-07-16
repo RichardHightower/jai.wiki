@@ -1,0 +1,24 @@
+sequenceDiagram
+  participant OpenAIClient
+  participant CreateFineTuneRequest
+  participant CreateFineTuneRequestSerializer
+  participant HttpRequest
+  participant httpClient
+  participant HttpResponse
+  participant CompletableFuture
+
+  OpenAIClient->>+CreateFineTuneRequest: createFineTuneAsync(createFineTuneRequest)
+  CreateFineTuneRequestSerializer->>CreateFineTuneRequest: serialize(createFineTuneRequest)
+  CreateFineTuneRequest->>+CreateFineTuneRequestSerializer: jsonRequest
+  CreateFineTuneRequestSerializer-->>-CreateFineTuneRequest: jsonRequest
+  OpenAIClient->>+HttpRequest.Builder: createRequestBuilderWithJsonBody("/fine-tunes")
+  HttpRequest.Builder->>+HttpRequest: POST(jsonRequest)
+  HttpRequest->>+httpClient: sendAsync(request, HttpResponse.BodyHandlers.ofString())
+  httpClient->>-HttpResponse: response
+  OpenAIClient->>+HttpResponse: getCreateFineTuneResponse(createFineTuneRequest, response)
+  HttpResponse->>-OpenAIClient: ClientResponse<CreateFineTuneRequest, FineTuneData>
+  OpenAIClient->>+CompletableFuture: complete(result)
+
+  alt Exception
+    OpenAIClient->>-CompletableFuture: failedFuture(e)
+  end

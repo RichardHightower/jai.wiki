@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant user
+    participant WhoWonUFC290
+    participant HttpClient
+    participant JsonParserBuilder
+    participant HttpResponse
+    participant ArrayNode
+
+    user->>WhoWonUFC290: searchNews(query, start, end, pageSize)
+    WhoWonUFC290->>System.out: Print query
+    WhoWonUFC290->>HttpClient: Create URL
+    HttpClient->>HttpClient: Set URL parameters
+    HttpClient->>HttpClient: Send HTTP request
+    HttpClient->>WhoWonUFC290: Receive HTTP response
+    WhoWonUFC290->>HttpResponse: Check status code
+    alt status code is between 200 and 299
+        HttpResponse->>JsonParserBuilder: Parse JSON response
+        JsonParserBuilder->>ArrayNode: Convert to ArrayNode
+        WhoWonUFC290-->>user: Return ArrayNode
+    else status code is not between 200 and 299
+        HttpResponse-->>WhoWonUFC290: Throw IllegalStateException
+        WhoWonUFC290-->>user: Throw IllegalStateException
+    end
+    alt exception occurred
+        WhoWonUFC290-->>user: Throw IllegalStateException
+    end

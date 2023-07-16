@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant Main
+    participant OpenAIClient
+    participant EditRequest
+    participant ClientResponse
+    participant EditResponse
+
+    Main ->> OpenAIClient: builder().setApiKey(System.getenv("OPEN_AI_KEY")).build()
+    Main ->> EditRequest: builder().model("text-davinci-edit-001").input("Where is u going?").instruction("Fix grammar").completionCount(3).build()
+    Main ->> OpenAIClient: edit(request)
+    OpenAIClient ->> ClientResponse: new ClientResponse<EditRequest, EditResponse>()
+    OpenAIClient ->> ClientResponse: setResponse(response)
+    OpenAIClient ->> ClientResponse: setException(exception)
+    OpenAIClient ->> ClientResponse: setStatusMessage(statusMessage)
+    ClientResponse ->> EditResponse: getChoices()
+    EditResponse -->> Main: choices.forEach(System.out::println)
+    ClientResponse -->> Main: getException().ifPresent(Throwable::printStackTrace)
+    ClientResponse -->> Main: getStatusMessage().ifPresent(error -> System.out.printf("status message %s %d \n", error, response.getStatusCode().orElse(0)))
+

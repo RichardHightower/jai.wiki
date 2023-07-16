@@ -1,0 +1,39 @@
+sequenceDiagram
+    participant Client as C
+    participant OpenAIClient as O
+    participant ImageRequestSerializer as IRS
+    participant HttpRequest.Builder as HRB
+    participant HttpRequest as HR
+    participant HttpResponse as HRS
+    participant HttpClient as HC
+    participant CreateImageRequest as CIR
+    participant ImageResponse as IR
+
+    C->>+O: createImage(CIR)
+    activate O
+    O->>+IRS: buildJson(CIR)
+    activate IRS
+    IRS-->>-O: jsonRequest
+    deactivate IRS
+    O->>+HRB: createRequestBuilderWithJsonBody("/images/generations")
+    activate HRB
+    HRB->>-HRB:POST(HttpRequest.BodyPublishers.ofString(jsonRequest))
+    HRB-->>-O:requestBuilder
+    deactivate HRB
+    O->>+HR:requestBuilder.build()
+    activate HR
+    HR-->>-O:request
+    deactivate HR
+    O->>+HC: httpClient.send(request, HttpResponse.BodyHandlers.ofString())
+    activate HC
+    HC-->>-O: response
+    deactivate HC
+    O->>+O: getCreateImageResponse(CIR, response)
+    activate O
+    O-->>-C: ClientResponse<CreateImageRequest, ImageResponse>
+    deactivate O
+    O->>+O: getErrorResponseForCreateImageRequest(e, CIR)
+    activate O
+    O-->>-C: ClientRespones<CreateImageRequest, ImageResponse>
+    deactivate O
+

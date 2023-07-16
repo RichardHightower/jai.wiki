@@ -1,0 +1,25 @@
+---
+title: Package com.cloudurable.jai.model.model
+---
+classDiagram
+    class ModelListResponseDeserializer{
+
+    }
+
+    class ModelData{
+        -String id
+        -String object
+        -String ownedBy
+        -ArrayNode permission
+    }
+
+    class ModelDataDeserializer{
+
+    }
+
+    class ModelListResponse{
+        -String object
+        -List<ModelData> data
+    }
+
+    Response <|-- ModelListResponse: implements

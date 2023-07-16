@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant OpenAIClient
+    participant HttpRequest
+    participant HttpResponse
+    participant ListFineTuneResponseDeserializer
+    participant HttpClient
+
+    OpenAIClient ->> HttpRequest: createRequestBuilderGet("/fine-tunes")
+    HttpRequest-->>OpenAIClient: requestBuilder
+    OpenAIClient ->> HttpRequest: requestBuilder.build()
+    HttpRequest-->>OpenAIClient: request
+    OpenAIClient ->> HttpClient: httpClient.send(request, HttpResponse.BodyHandlers.ofString())
+    HttpClient-->>OpenAIClient: response
+    OpenAIClient ->> ListFineTuneResponseDeserializer: ListFineTuneResponseDeserializer.deserialize(response.body())
+    ListFineTuneResponseDeserializer-->>OpenAIClient: listFineTunesResponse
+    OpenAIClient -->> OpenAIClient: return listFineTunesResponse

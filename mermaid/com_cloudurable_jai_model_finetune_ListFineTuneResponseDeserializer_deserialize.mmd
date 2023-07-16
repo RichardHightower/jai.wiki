@@ -1,0 +1,33 @@
+sequenceDiagram
+    participant Client
+    participant ListFineTuneResponseDeserializer
+    participant ListFineTuneResponse
+    participant JsonParser
+    participant ObjectNode
+    participant FineTuneDataDeserializer
+    participant FineTuneData
+    
+    Client->>ListFineTuneResponseDeserializer: deserialize(json)
+    activate ListFineTuneResponseDeserializer
+    ListFineTuneResponseDeserializer->>ListFineTuneResponse.Builder: builder = ListFineTuneResponse.builder()
+    activate ListFineTuneResponse.Builder
+    ListFineTuneResponseDeserializer->>JsonParserBuilder: jsonParser = JsonParserBuilder.builder().build()
+    activate JsonParserBuilder
+    ListFineTuneResponseDeserializer->>JsonParser: jsonParser.parse(json)
+    activate JsonParser
+    JsonParser->>ObjectNode: getObjectNode()
+    activate ObjectNode
+    ObjectNode->>builder: objectNode.getString("object")
+    activate ListFineTuneResponse.Builder
+    ObjectNode->>builder: objectNode.getArrayNode("data").mapObjectNode(FineTuneDataDeserializer::getFineTuneData)
+    activate FineTuneDataDeserializer
+    FineTuneDataDeserializer->>FineTuneData: getFineTuneData(node)
+    activate FineTuneData
+    ObjectNode-->>builder: data
+    deactivate FineTuneData
+    deactivate ObjectNode
+    deactivate FineTuneDataDeserializer
+    ListFineTuneResponse.Builder-->>ListFineTuneResponse: build()
+    deactivate ListFineTuneResponse.Builder
+    ListFineTuneResponseDeserializer-->>Client: return ListFineTuneResponse
+    deactivate ListFineTuneResponseDeserializer

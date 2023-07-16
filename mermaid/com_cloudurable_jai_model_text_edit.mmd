@@ -1,0 +1,23 @@
+---
+title: Package text.edit (com.cloudurable.jai.model.text.edit)
+---
+classDiagram
+    class EditRequest{
+        -String input
+        -String instruction
+    }
+
+    class EditChoice{
+        -String text
+    }
+
+    class EditRequestSerializer
+    class EditResponseDeserializer
+
+    class EditResponse{
+        -List<EditChoice> choices
+    }
+
+    TextRequest <|-- EditRequest: extends
+    Choice <|-- EditChoice: extends
+    EditResponse <|-- TextResponse: extends

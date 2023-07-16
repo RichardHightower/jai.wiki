@@ -1,0 +1,32 @@
+sequenceDiagram
+    participant Caller
+    participant FileDeleteResponseDeserializer
+    participant FileDeleteResponse
+    participant JsonParserBuilder
+    participant JsonParser
+    participant ObjectNode
+    participant Builder
+
+    Caller ->> FileDeleteResponseDeserializer: deserialize(json)
+    activate FileDeleteResponseDeserializer
+    FileDeleteResponseDeserializer ->> Builder: new Builder()
+    activate Builder
+    FileDeleteResponseDeserializer ->> JsonParserBuilder: builder()
+    activate JsonParserBuilder
+    FileDeleteResponseDeserializer ->> Builder: parse(json)
+    activate Builder
+    Builder ->> JsonParser: build()
+    activate JsonParser
+    JsonParser ->> ObjectNode: parse(json)
+    activate ObjectNode
+    ObjectNode -->> JsonParser: ObjectNode
+    deactivate ObjectNode
+    JsonParser -->> Builder: ObjectNode
+    deactivate JsonParser
+    Builder ->> Builder: id(String), deleted(boolean), object(String)
+    Builder ->> Builder: build()
+    activate Builder
+    Builder -->> FileDeleteResponseDeserializer: new FileDeleteResponse
+    deactivate Builder
+    FileDeleteResponseDeserializer -->> Caller: FileDeleteResponse
+    deactivate FileDeleteResponseDeserializer

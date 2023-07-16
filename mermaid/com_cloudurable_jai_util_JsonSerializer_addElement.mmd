@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant Util as com.cloudurable.jai.util.JsonSerializer
+    participant Caller
+    participant StringBuilder
+
+    Caller->>Util: addElement(value)
+    activate Util
+
+    Util->>Util: trackAndAddCommaIfNeeded()
+    Util->>Util: encodeString(value)
+    activate Util
+    Util->>StringBuilder: encodeString(value)
+    activate StringBuilder
+    StringBuilder-->>Util: strBuilder
+    deactivate StringBuilder
+    Util->>Util: builder.append('"').append(strBuilder).append('"')
+    Util-->>Caller: void
+
+    deactivate Util

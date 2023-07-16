@@ -1,0 +1,32 @@
+sequenceDiagram
+  participant Client as com.cloudurable.jai.OpenAIClient
+  participant Server as API Server
+  participant HttpClient as httpClient
+  participant HttpRequestBuilder as requestBuilder
+  participant HttpRequest as request
+  participant HttpResponse as response
+  participant FileDeleteResponseDeserializer as deserializer
+  
+  Client->>+Server: deleteFile(id)
+  activate Server
+  Server->>+HttpRequestBuilder: createRequestBuilder("/files/" + id).DELETE()
+  activate HttpRequestBuilder
+  HttpRequestBuilder->>-HttpRequestBuilder: build()
+  deactivate HttpRequestBuilder
+  Server->>+HttpClient: send(request, HttpResponse.BodyHandlers.ofString())
+  activate HttpClient
+  HttpClient->>-HttpRequest: request
+  deactivate HttpClient
+  activate HttpRequest
+  HttpClient->>+HttpResponse: response
+  activate HttpResponse
+  HttpClient-->>-HttpResponse: response
+  deactivate HttpResponse
+  HttpClient->>+FileDeleteResponseDeserializer: response.body()
+  activate FileDeleteResponseDeserializer
+  FileDeleteResponseDeserializer-->>-HttpClient: deserialized response
+  deactivate FileDeleteResponseDeserializer
+  Server-->>-Client: FileDeleteResponse
+  
+  deactivate Server
+

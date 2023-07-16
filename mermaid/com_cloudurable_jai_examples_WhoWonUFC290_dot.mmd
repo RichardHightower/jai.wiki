@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant v1 as v1: float[]
+    participant v2 as v2: float[]
+    participant result as result: float
+
+    loop loop
+        v1->>+i: i = 0
+        v2->>+i: i = 0
+        result->>-+: result = result + (v1[i] * v2[i])
+        v1 ->>-i: i++
+        v2 ->>-i: i++
+    end
+
+    v1-->>-result: return result
+

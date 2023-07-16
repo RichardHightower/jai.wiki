@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant ImageRequestSerializer
+    participant JsonSerializer
+    participant CreateImageRequest
+    
+    ImageRequestSerializer->>+JsonSerializer: serializer.startObject()
+    ImageRequestSerializer->>+JsonSerializer: serializer.addAttribute("prompt", imageRequest.getPrompt())
+    alt imageRequest.getResponseFormat() != null
+        ImageRequestSerializer->>+JsonSerializer: serializer.addAttribute("response_format", imageRequest.getResponseFormat().toString().toLowerCase())
+    end
+    alt imageRequest.getSize() != null
+        ImageRequestSerializer->>+JsonSerializer: switch(imageRequest.getSize())
+        ImageRequestSerializer->>+JsonSerializer: serializer.addAttribute("size", "1024x1024")   // if SIZE_1024_1024
+        ImageRequestSerializer->>+JsonSerializer: serializer.addAttribute("size", "256x256")    // if SIZE_256_BY_256
+        ImageRequestSerializer->>+JsonSerializer: serializer.addAttribute("size", "512x512")    // if SIZE_512_BY_512
+    end
+    ImageRequestSerializer->>+JsonSerializer: serializer.endObject()
+    
+    JsonSerializer-->>-ImageRequestSerializer: serializer.toString()

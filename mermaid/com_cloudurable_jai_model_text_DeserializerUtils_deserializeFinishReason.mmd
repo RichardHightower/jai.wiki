@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant Client
+    participant DeserializerUtils
+    participant FinishReason
+    
+    Client->>DeserializerUtils: deserializeFinishReason(finishReason: String)
+    DeserializerUtils->>FinishReason: switch(finishReason)
+    Note over DeserializerUtils: Check the value of finishReason
+    alt finishReason is "stop"
+        DeserializerUtils-->>FinishReason: return FinishReason.STOP
+    else if finishReason is "content_filter"
+        DeserializerUtils-->>FinishReason: return FinishReason.CONTENT_FILTER
+    else if finishReason is "length"
+        DeserializerUtils-->>FinishReason: return FinishReason.LENGTH
+    else if finishReason is "null"
+        DeserializerUtils-->>FinishReason: return FinishReason.NULL
+    else
+        DeserializerUtils-->>FinishReason: return FinishReason.OTHER
+    end

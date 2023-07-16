@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant json as json
+    participant builder as builder
+    participant jsonParser as jsonParser
+    participant node as node
+
+    Note over json: Input JSON
+    json->>jsonParser: parse(json)
+    activate jsonParser
+    jsonParser-->>node: getObjectNode()
+    activate node
+    jsonParser->>node: getString("id")
+    jsonParser-->>node: getBoolean("deleted")
+    jsonParser->>node: getString("object")
+    deactivate node
+    deactivate jsonParser
+    Note over builder: Build DeleteFineTuneResponse object
+    activate DeleteFineTuneResponseDeserializer
+    DeleteFineTuneResponseDeserializer-->>- DeleteFineTuneResponse: done

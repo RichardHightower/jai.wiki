@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant chatRequest as chatRequest
+    participant jsonBodyBuilder as jsonBodyBuilder
+    
+    chatRequest ->> SerializerUtils: getTemperature()
+    Note over SerializerUtils: temperature = 0
+    alt temperature != 0
+        SerializerUtils ->> jsonBodyBuilder: addAttribute("temperature", temperature)
+    end
+    
+    chatRequest ->> SerializerUtils: getTopP()
+    Note over SerializerUtils: topP = 0
+    alt topP != 0
+        SerializerUtils ->> jsonBodyBuilder: addAttribute("top_p", topP)
+    end
+    
+    chatRequest ->> SerializerUtils: getCompletionCount()
+    Note over SerializerUtils: completionCount = 0
+    alt completionCount != 0
+        SerializerUtils ->> jsonBodyBuilder: addAttribute("n", completionCount)
+    end

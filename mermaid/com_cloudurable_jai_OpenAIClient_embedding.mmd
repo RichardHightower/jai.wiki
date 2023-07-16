@@ -1,0 +1,36 @@
+sequenceDiagram
+    participant OpenAIClient
+    participant EmbeddingRequest
+    participant EmbeddingResponse
+    participant EmbeddingRequestSerializer
+    participant HttpRequest
+    participant HttpClient
+    participant HttpResponse
+    
+    OpenAIClient->>EmbeddingRequest: embedding(embeddingRequest)
+    EmbeddingRequestSerializer->>EmbeddingRequest: serialize(embeddingRequest)
+    note over EmbeddingRequestSerializer: Serialize EmbeddingRequest to JSON
+    EmbeddingRequestSerializer-->>EmbeddingRequest: jsonRequest
+    
+    OpenAIClient->>HttpRequest: createRequestBuilderWithJsonBody("/embeddings")
+    note over HttpRequest: Build HTTP request with JSON body
+    HttpRequest->>HttpRequest: POST(HttpRequest.BodyPublishers.ofString(jsonRequest))
+    HttpRequest-->>OpenAIClient: requestBuilder
+    note over OpenAIClient: Build HTTP request
+    
+    OpenAIClient->>HttpClient: httpClient.send(request, HttpResponse.BodyHandlers.ofString())
+    note over HttpClient: Send HTTP request
+    HttpClient->>HttpRequest: request
+    HttpResponse-->>HttpClient: response
+    note over HttpClient: Receive HTTP response
+    
+    OpenAIClient->>OpenAIClient: getEmbeddingResponse(embeddingRequest, response)
+    note over OpenAIClient: Process HTTP response
+    OpenAIClient-->>EmbeddingResponse: embeddingResponse
+    
+    OpenAIClient->>OpenAIClient: getErrorResponseForEmbeddingRequest(e, embeddingRequest)
+    note over OpenAIClient: Handle exception
+    OpenAIClient-->>EmbeddingResponse: errorResponse
+    
+    OpenAIClient-->>EmbeddingResponse: Return
+

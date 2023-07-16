@@ -1,0 +1,35 @@
+sequenceDiagram
+    participant main as com.cloudurable.jai.examples.GetTopAINewsArticles.main
+    participant client as OpenAIClient
+    participant chatRequest as ChatRequest
+    participant Message
+    participant chat
+    participant queriesJson
+    participant System.out
+    participant JsonParserBuilder
+    participant queries
+    participant results
+    participant ArrayNode
+    participant handleArticle
+    
+    main->>client: OpenAIClient.builder().setApiKey(System.getenv("OPENAI_API_KEY")).build();
+    main->>chatRequest: ChatRequest.builder().addMessage(Message.builder().role(Role.SYSTEM).content("All output shall be JSON").build()).addMessage(Message.builder().role(Role.USER).content(QUERIES_INPUT.replace("{USER_QUESTION}", "What is Tesla new AI initiative?")).build()).build();
+    main->>chat: client.chat(chatRequest);
+    alt chat.getResponse().isPresent()
+        chat-->>queriesJson: chat.getResponse().get().getChoices().get(0).getMessage().getContent();
+        queriesJson->>System.out: System.out.println(queriesJson);
+        System.out-->>JsonParserBuilder: JsonParserBuilder.builder().build().parse(queriesJson).getObjectNode().getArrayNode("queries").filter(node -> node instanceof StringNode).stream().map(Object::toString).collect(Collectors.toList());
+        JsonParserBuilder-->>queries: List<String> queries =
+        queries-->>results: results = queries.subList(0, 10).stream().map(GetTopAINewsArticles::searchNews).collect(Collectors.toList());
+        loop for each arrayNode in results
+            results-->>ArrayNode: arrayNode.forEach(on -> {
+                final var node = on.asCollection().asObject();
+                handleArticle(node);
+            });
+        end
+    else
+        chat-->>System.out: System.out.println("" + chat.getStatusCode().orElse(666) + "" + chat.getStatusMessage().orElse(""));
+    end
+    alt Exception ex
+        main-->>Exception: ex.printStackTrace();
+    end

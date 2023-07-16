@@ -1,0 +1,47 @@
+sequenceDiagram
+    participant main as com.cloudurable.jai.examples.WhoWonUFC290Async.main
+    participant hypotheticalAnswerFuture as hypotheticalAnswer().thenCompose(WhoWonUFC290Async::embeddingsAsync)
+    participant queriesFuture as jsonGPT(QUERIES_INPUT.replace("{USER_QUESTION}", USER_QUESTION)).thenApply(...)
+    participant articlesFuture as WhoWonUFC290Async::getArticles
+    participant countDownLatch as CountDownLatch
+    participant articles as articlesFuture.get()
+    participant hypotheticalAnswerEmbedding as hypotheticalAnswerEmbeddingFuture.get()
+    participant articleContent as articles.stream()...
+    participant articleEmbeddings as embeddingsAsync(articleContent).get()
+    participant cosineSimilarities as dot(hypotheticalAnswerEmbedding, articleEmbeddings)
+    participant articleSet as new ScoredArticle(...)
+    participant sortedArticles as sortedArticles.sort(...)
+    participant top5Articles as sortedArticles.subList(0, 5)
+    participant formattedTopResults as String.join(...
+    participant finalAnswer as jsonGPT(ANSWER_INPUT.replace(...)
+
+    main->>countDownLatch: new CountDownLatch(2)
+    main->>hypotheticalAnswerFuture: hypotheticalAnswer()
+    hypotheticalAnswerFuture-->>main: floats
+  
+    main->>queriesFuture: jsonGPT(...)
+    queriesFuture-->>main: queries
+    main->>articlesFuture: getArticles
+    articlesFuture-->>main: objectNodes
+
+    main->>countDownLatch: countDownLatch.countDown()
+    main->>countDownLatch: countDownLatch.countDown()
+
+    main->>articles: articlesFuture.get()
+    main->>hypotheticalAnswerEmbedding: hypotheticalAnswerEmbeddingFuture.get()
+    main->>articleContent: articles.stream()...
+    main->>articleEmbeddings: embeddingsAsync(articleContent).get()
+    main->>cosineSimilarities: dot(hypotheticalAnswerEmbedding, articleEmbeddings)
+    main->>articleSet: new ScoredArticle(...)
+    main->>sortedArticles: sortedArticles.sort(...)
+    main->>top5Articles: sortedArticles.subList(0, 5)
+
+    main->>System.out: System.out.println(...)
+    main->>formattedTopResults: String.join(...
+    main->>System.out: System.out.println(formattedTopResults)
+    main->>finalAnswer: jsonGPT(ANSWER_INPUT.replace(...)
+
+    main->>System.out: System.out.println(finalAnswer)
+    main->>System.out: System.out.println(endTime - startTime)
+
+    main->>System.out: ex.printStackTrace()

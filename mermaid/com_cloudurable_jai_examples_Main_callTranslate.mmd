@@ -1,0 +1,35 @@
+sequenceDiagram
+    participant Main
+    participant OpenAIClient
+    participant TranslateRequest
+    participant ClientResponse
+    participant AudioResponse
+
+    Main->>+OpenAIClient: builder().setApiKey(System.getenv("OPENAI_API_KEY")).build()
+
+    Main->>TranslateRequest: builder().model("whisper-1").prompt("translate from Spanish to English").file(new File("spanish.m4a")).responseFormat(AudioResponseFormat.VTT).build()
+
+    Main->>OpenAIClient: translate(request)
+
+    OpenAIClient->>ClientResponse: translate(request)
+
+    ClientResponse->>AudioResponse: getResponse()
+
+    AudioResponse-->>ClientResponse: r
+
+    ClientResponse-->>Main: response
+
+    Main->>System.out: println(r.getText())
+
+    AudioResponse--x ClientResponse: Exception
+
+    ClientResponse-->>Main: response
+
+    Main->>Throwable: printStackTrace()
+
+    ClientResponse->>Main: getStatusMessage()
+
+    ClientResponse->>Main: getStatusCode()
+
+    Main->>System.out: printf("status message %s %d\n", error, response.getStatusCode().orElse(0))
+

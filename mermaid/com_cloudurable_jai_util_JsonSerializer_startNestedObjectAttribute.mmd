@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant JsonSerializer
+    participant Class
+    JsonSerializer->>Class: startNestedObjectAttribute(name: String)
+    Class->>-JsonSerializer: trackAndAddCommaIfNeeded()
+    Class->>-JsonSerializer: addAttributeName(name)
+    Class->>-JsonSerializer: builder.append(':')
+    Class->>-JsonSerializer: stack.push(0)
+    Class->>-JsonSerializer: builder.append('{')

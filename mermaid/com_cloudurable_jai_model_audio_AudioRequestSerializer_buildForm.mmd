@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant AudioRequestSerializer as Serializer
+    participant AudioRequest as Request
+    participant MultipartEntityBuilder as Form
+    
+    Serializer->>Request: buildForm(audioRequest)
+    alt AudioRequest has prompt
+        Request->>Form: addTextBody("model", audioRequest.getModel())
+        Request->>Form: addTextBody("prompt", audioRequest.getPrompt())
+    else AudioRequest does not have prompt
+        Request->>Form: addTextBody("model", audioRequest.getModel())
+    end
+    alt AudioRequest has response format
+        Request->>Form: addTextBody("response_format", audioRequest.getResponseFormat().toString().toLowerCase())
+    end
+    alt AudioRequest's temperature is not zero
+        Request->>Form: addTextBody("temperature", String.valueOf(audioRequest.getTemperature()))
+    end
+    Request->>Form: addBinaryBody("file", audioRequest.getFile(), "application/binary", audioRequest.getFileName())
+    Form-->>Serializer: return form

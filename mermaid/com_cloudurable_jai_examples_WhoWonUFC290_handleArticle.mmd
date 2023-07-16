@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant handleArticle as "com.cloudurable.jai.examples.WhoWonUFC290.handleArticle"
+    participant node as "ObjectNode"
+    participant System as "System"
+    participant client as "OpenAIClient"
+    participant chatRequest as "ChatRequest"
+    participant chat as "ClientResponse<ChatRequest, ChatResponse>"
+    
+    handleArticle->>System: Print title
+    handleArticle->>node: Access author property
+    handleArticle-->>System: Print author
+    handleArticle->>client: Build OpenAIClient with API key
+    handleArticle->>chatRequest: Build ChatRequest
+    chatRequest->>client: Send ChatRequest
+    client->>chat: Send ChatRequest
+    chat-->>handleArticle: Get ChatResponse
+    chat->>System: Print content of first choice
+    chat-->>System: Print status code and message
+    handleArticle->>System: Print separator

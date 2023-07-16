@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant OpenAIClient as OpenAIClient
+    participant UploadFileRequest as UploadFileRequest
+    participant FileData as FileData
+    participant MultipartEntityBuilder as MultipartEntityBuilder
+    participant UploadFileRequestSerializer as UploadFileRequestSerializer
+    participant HttpRequest as HttpRequest
+    participant HttpResponse as HttpResponse
+    participant httpClient as httpClient
+    participant RequestResponseUtils as RequestResponseUtils
+
+    OpenAIClient->>UploadFileRequest: uploadFile(uploadFileRequest)
+    UploadFileRequest->>UploadFileRequestSerializer: buildForm(uploadFileRequest)
+    UploadFileRequestSerializer->>MultipartEntityBuilder: buildForm(uploadFileRequest)
+    MultipartEntityBuilder-->>UploadFileRequestSerializer: form
+    UploadFileRequest-->>OpenAIClient: uploadFileRequest
+    OpenAIClient->>OpenAIClient: getEncodingContentType(form)
+    OpenAIClient->>HttpRequest: createRequestBuilderWithBody("/files")
+    HttpRequest->>HttpRequest: header("Content-Type", contentType)
+    OpenAIClient->>HttpRequest: POST(HttpRequest.BodyPublishers.ofByteArray(form.build()))
+    HttpRequest-->>OpenAIClient: request
+    OpenAIClient->>httpClient: send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+    httpClient-->>HttpResponse: response
+    OpenAIClient->>RequestResponseUtils: getFileUploadResponse(uploadFileRequest, response)
+    RequestResponseUtils-->>OpenAIClient: ClientResponse<UploadFileRequest, FileData>
+    OpenAIClient->>RequestResponseUtils: getErrorResponseForUploadFileRequest(e, uploadFileRequest)
+    RequestResponseUtils-->>OpenAIClient: ClientResponse<UploadFileRequest, FileData>

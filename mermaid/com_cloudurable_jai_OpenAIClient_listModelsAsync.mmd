@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant Client
+    participant OpenAIClient
+    participant HttpClient
+    participant HttpResponse
+    participant ModelListResponseDeserializer
+
+    Client->>OpenAIClient: listModelsAsync()
+    OpenAIClient->>OpenAIClient: createRequestBuilderGet("/models")
+    OpenAIClient->>HttpRequest.Builder: build()
+    HttpRequest.Builder->>HttpRequest: build()
+    OpenAIClient->>httpClient: sendAsync(request, HttpResponse.BodyHandlers.ofString())
+    httpClient->>HttpResponse: sendAsync(request, HttpResponse.BodyHandlers.ofString())
+    alt Success response
+        HttpResponse-->>ModelListResponseDeserializer: body
+        ModelListResponseDeserializer-->>OpenAIClient: deserialize response body
+        OpenAIClient-->>Client: CompletableFuture<ModelListResponse>
+    else Error response
+        HttpResponse-->>Client: FailedFuture
+    end

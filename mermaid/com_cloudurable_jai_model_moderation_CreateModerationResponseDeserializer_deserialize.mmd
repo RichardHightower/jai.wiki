@@ -1,0 +1,9 @@
+sequenceDiagram
+
+    participant objectNode as ObjectNode
+    participant builder as CreateModerationResponse builder
+    
+    objectNode->>builder: id = objectNode.getString("id")
+    objectNode-->>builder: model = objectNode.getString("model")
+    objectNode-->>builder: results = objectNode.getArrayNode("results")
+    builder->>builder.build(): build()

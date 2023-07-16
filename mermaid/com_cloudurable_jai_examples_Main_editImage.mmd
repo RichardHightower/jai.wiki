@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant Main
+    participant OpenAIClient
+    participant EditImageRequest
+    participant File
+    participant ImageResponse
+    participant System
+
+    Main->>+OpenAIClient: builder().setApiKey(System.getenv("OPENAI_API_KEY")).build()
+    OpenAIClient->>+EditImageRequest: builder()
+    EditImageRequest->>File: new File("super_hero.png")
+    EditImageRequest->>+EditImageRequest: builder().imageFile(File).n(5).prompt("make the super hero have a cape and larger muscles").responseFormat(ImageResponseFormat.URL).build()
+    OpenAIClient->>+client: .editImage(EditImageRequest)
+    client-->>ClientResponse: getResponse()
+

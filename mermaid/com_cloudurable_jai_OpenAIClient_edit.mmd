@@ -1,0 +1,36 @@
+sequenceDiagram
+    participant EditRequest
+    participant EditRequestSerializer
+    participant HttpRequest
+    participant httpClient
+    participant HttpResponse
+    participant EditResponse
+
+    Note over EditRequestSerializer, EditRequest: serialize(editRequest)
+    Note over httpClient: send(request, BodyHandlers.ofString())
+    Note over OpenAIClient: edit(editRequest)
+
+    EditRequest->>EditRequestSerializer: serialize(editRequest)
+    EditRequestSerializer-->>EditRequest: jsonRequest
+    
+    EditRequest->>OpenAIClient: editRequest
+    OpenAIClient->>HttpRequest: createRequestBuilderWithJsonBody("/edits")
+    HttpRequest-->>OpenAIClient: requestBuilder
+    
+    OpenAIClient->>HttpRequest: POST(HttpRequest.BodyPublishers.ofString(jsonRequest))
+    HttpRequest-->>EditRequestSerializer: requestBuilder
+    
+    HttpRequest->>httpClient: build()
+    httpClient-->>HttpRequest: request
+    
+    Note over httpClient, HttpResponse: send(request, BodyHandlers.ofString())
+    Note over EditRequest, HttpResponse: getEditResponse(editRequest, response)
+    Note over EditRequest, Exception: getErrorResponseForCreateFineTuneRequest(e, editRequest)
+    
+    httpClient->>HttpResponse: send(request, BodyHandlers.ofString())
+    HttpResponse-->>httpClient: response
+    EditRequest-->>OpenAIClient: response
+    
+    EditResponse-->>OpenAIClient: getEditResponse(editRequest, response)
+    exception->>OpenAIClient: getErrorResponseForCreateFineTuneRequest(e, editRequest)
+    OpenAIClient->>EditRequest: ClientResponse<EditRequest, EditResponse>

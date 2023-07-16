@@ -1,0 +1,51 @@
+---
+title: Package com.cloudurable.jai.model.file
+---
+classDiagram
+    class UploadFileRequestSerializer{
+        
+    }
+
+    class FileListResponse{
+        -String object
+        -List<FileData> data
+    }
+
+    class FileListResponseDeserializer{
+        
+    }
+
+    class FileDeleteResponse{
+        -String id
+        -String object
+        -boolean deleted
+    }
+
+    class FileData{
+        -String id
+        -String object
+        -String purpose
+        -Instant createdAt
+        -int bytes
+        -String fileName
+    }
+
+    class FileDeleteResponseDeserializer{
+        
+    }
+
+    class UploadFileRequest{
+        -String fileName
+        -byte[] fileContents
+        -String purpose
+    }
+
+    class FileDataDeserializer{
+        
+    }
+
+    Response <|-- FileListResponse: implements
+    Response <|-- FileDeleteResponse: implements
+    Request <|-- UploadFileRequest: implements
+    FileListResponse "1" o-- "*" FileData: has-many
+    FileDeleteResponse "1" o-- "0..1" FileData: has-a

@@ -1,0 +1,37 @@
+sequenceDiagram
+    participant Client
+    participant FileListResponseDeserializer
+    participant FileListResponse
+    participant JsonParserBuilder
+    participant JsonParser
+    participant ObjectNode
+    participant FileData
+    participant Builder
+
+    Client->>FileListResponseDeserializer: deserialize(json: String)
+    activate FileListResponseDeserializer
+    FileListResponseDeserializer->>Builder: builder = FileListResponse.builder()
+    activate Builder
+    FileListResponseDeserializer->>JsonParserBuilder: jsonParser = JsonParserBuilder.builder().build()
+    activate JsonParserBuilder
+    FileListResponseDeserializer->>JsonParser: jsonParser.parse(json)
+    activate JsonParser
+    JsonParser-->>FileListResponseDeserializer: objectNode
+    deactivate JsonParser
+    FileListResponseDeserializer->>objectNode: objectNode.getString("object")
+    activate objectNode
+    objectNode-->>FileListResponseDeserializer: object
+    deactivate objectNode
+    FileListResponseDeserializer->>objectNode: objectNode.getArrayNode("data")
+    activate objectNode
+    FileListResponseDeserializer->>objectNode: node.getString("id")
+    Note over objectNode: Iterating over array nodes
+    activate objectNode
+    objectNode-->>FileListResponseDeserializer: data
+    deactivate objectNode
+    FileListResponseDeserializer->>Builder: data
+    activate Builder
+    FileListResponseDeserializer-->>FileListResponse: builder.build()
+    deactivate Builder
+    deactivate FileListResponseDeserializer
+    FileListResponse-->>Client: response

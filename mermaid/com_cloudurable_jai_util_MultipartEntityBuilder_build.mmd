@@ -1,0 +1,41 @@
+sequenceDiagram
+    participant Client
+    participant MultipartEntityBuilder
+    participant Part
+    participant ByteArrayOutputStream
+    participant StandardCharsets.UTF_8
+    participant IOException
+    participant RuntimeException
+
+    Client->>MultipartEntityBuilder: build()
+    MultipartEntityBuilder->>ByteArrayOutputStream: ByteArrayOutputStream()
+    MultipartEntityBuilder->>Part: parts
+    loop for each part in parts
+        MultipartEntityBuilder->>ByteArrayOutputStream: getBoundaryLine()
+        MultipartEntityBuilder->>StandardCharsets.UTF_8: getBytes()
+        ByteArrayOutputStream->>ByteArrayOutputStream: write()
+        MultipartEntityBuilder->>ByteArrayOutputStream: LINE_BREAK
+        MultipartEntityBuilder->>StandardCharsets.UTF_8: getBytes()
+        ByteArrayOutputStream->>ByteArrayOutputStream: write()
+        MultipartEntityBuilder->>Part: buildHeader()
+        MultipartEntityBuilder->>StandardCharsets.UTF_8: getBytes()
+        ByteArrayOutputStream->>ByteArrayOutputStream: write()
+        MultipartEntityBuilder->>ByteArrayOutputStream: LINE_BREAK
+        MultipartEntityBuilder->>StandardCharsets.UTF_8: getBytes()
+        ByteArrayOutputStream->>ByteArrayOutputStream: write()
+        MultipartEntityBuilder->>Part: buildBody()
+        ByteArrayOutputStream->>ByteArrayOutputStream: write()
+        MultipartEntityBuilder->>ByteArrayOutputStream: LINE_BREAK
+        MultipartEntityBuilder->>StandardCharsets.UTF_8: getBytes()
+        ByteArrayOutputStream->>ByteArrayOutputStream: write()
+    end
+    MultipartEntityBuilder->>ByteArrayOutputStream: getFinalBoundaryLine()
+    MultipartEntityBuilder->>StandardCharsets.UTF_8: getBytes()
+    ByteArrayOutputStream->>ByteArrayOutputStream: write()
+    MultipartEntityBuilder->>ByteArrayOutputStream: LINE_BREAK
+    MultipartEntityBuilder->>StandardCharsets.UTF_8: getBytes()
+    ByteArrayOutputStream->>ByteArrayOutputStream: write()
+    MultipartEntityBuilder->>ByteArrayOutputStream: toByteArray()
+    MultipartEntityBuilder->>Client: return
+    Client->>IOException: throw
+    RuntimeException->>Client: return

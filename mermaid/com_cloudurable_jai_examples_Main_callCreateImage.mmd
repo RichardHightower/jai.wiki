@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant Main
+    participant OpenAIClient
+    participant CreateImageRequest
+    participant ClientResponse
+    participant ImageResponse
+    participant Throwable
+    
+    Main ->> OpenAIClient: builder().setApiKey(System.getenv("OPENAI_API_KEY")).build()
+    Main -->> CreateImageRequest: builder().prompt("super hero").responseFormat(ImageResponseFormat.URL).build()
+    Main -->> ClientResponse: createImage(request)
+    ClientResponse -->> ImageResponse: getResponse()
+    ImageResponse -->> Main: ifPresent(r -> System.out.println(r.toString()))
+    ImageResponse -->> Main: ifPresent(r -> System.out.println(r.getCreated()))
+    ClientResponse -->> Throwable: getException()
+    Throwable -->> Main: ifPresent(Throwable::printStackTrace)
+    ClientResponse -->> Main: getStatusMessage()
+    ClientResponse -->> Main: getStatusCode().orElse(0)
+    Main -->> System.out: printf("status message %s %d", error, response.getStatusCode().orElse(0))
+    

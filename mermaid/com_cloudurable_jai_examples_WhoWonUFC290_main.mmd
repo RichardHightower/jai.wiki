@@ -1,0 +1,50 @@
+sequenceDiagram
+    participant main as com.cloudurable.jai.examples.WhoWonUFC290.main
+    participant jsonGPT as jsonGPT
+    participant JsonParserBuilder
+    participant hypotheticalAnswer
+    participant embeddings
+    participant searchNews as WhoWonUFC290.searchNews
+    participant articleContent
+    participant articleEmbeddings
+    participant cosineSimilarities
+    participant ScoredArticle
+    participant sortedArticles
+    participant System.out
+    participant Json
+    participant getArticleContent
+
+    main->>jsonGPT: jsonGPT(QUERIES_INPUT.replace("{USER_QUESTION}", USER_QUESTION))
+    jsonGPT-->>JsonParserBuilder: parse(queriesJson)
+    JsonParserBuilder-->>main: getObjectNode()
+    main->>main: queries.forEach(System.out::println)
+    main->>hypotheticalAnswer: hypotheticalAnswer()
+    hypotheticalAnswer-->>main: hypotheticalAnswer
+    main->>System.out: System.out.println(hypotheticalAnswer)
+    main->>embeddings: embeddings(hypotheticalAnswer)
+    embeddings-->>main: hypotheticalAnswerEmbedding
+    main->>searchNews: WhoWonUFC290.searchNews
+    searchNews-->>main: results
+    main->>main: articles = results.stream()...
+    main->>articleContent: articles.stream()...
+    articleContent-->>main: articleContent
+    main->>embeddings: embeddings(articleContent)
+    embeddings-->>main: articleEmbeddings
+    main->>articleEmbeddings: articleEmbeddings.stream().map(articleEmbedding -> dot(hypotheticalAnswerEmbedding, articleEmbedding))
+    articleEmbeddings-->>main: cosineSimilarities
+    main->>ScoredArticle: IntStream.range(0, Math.min(cosineSimilarities.size(), articleContent.size())).mapToObj(i -> new ScoredArticle(articles.get(i), cosineSimilarities.get(i)))
+    ScoredArticle-->>main: articleSet
+    main->>Collections: Collections.sort(sortedArticles, (o1, o2) -> Float.compare(o2.getScore(), o1.getScore()))
+    Collections-->>main: sortedArticles
+    main->>System.out: sortedArticles.subList(0, 5).forEach(s -> System.out.println(s))
+    main->>Json: formattedTopResults = String.join(",", sortedArticles.stream().map(sa -> sa.getContent())...)
+    Json-->>main: formattedTopResults
+    main->>Json: jsonGPT(ANSWER_INPUT.replace("{USER_QUESTION}", USER_QUESTION).replace("{formatted_top_results}", formattedTopResults))
+    Json-->>main: finalAnswer
+    main->>System.out: System.out.println(finalAnswer)
+    main->>System: System.currentTimeMillis()
+    System-->>main: startTime
+    main->>System.out: System.out.println(endTime - startTime)
+    System-->>main: endTime
+    main->>Exception: e.printStackTrace()
+

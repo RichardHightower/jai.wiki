@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant OpenAIClient
+    participant ImageRequestSerializer
+    participant httpClient
+
+    OpenAIClient->>ImageRequestSerializer: buildEditForm(imageRequest)
+    ImageRequestSerializer->>OpenAIClient: MultipartEntityBuilder form
+    OpenAIClient->>OpenAIClient: getEncodingContentType(form)
+    OpenAIClient->>OpenAIClient: createRequestBuilderWithBody("/images/edits")
+    OpenAIClient->>OpenAIClient: header("Content-Type", contentType)
+    OpenAIClient->>OpenAIClient: POST(HttpRequest.BodyPublishers.ofByteArray(form.build()))
+    OpenAIClient->>OpenAIClient: requestBuilder.build()
+    OpenAIClient->>httpClient: send(request, HttpResponse.BodyHandlers.ofString())
+    httpClient->>OpenAIClient: response
+    OpenAIClient->>OpenAIClient: getEditImageResponse(imageRequest, response)
+    OpenAIClient->>OpenAIClient: return result
+    OpenAIClient->>OpenAIClient: getErrorResponseForEditImageRequest(e, imageRequest)
+    OpenAIClient->>OpenAIClient: return error result

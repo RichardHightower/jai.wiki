@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant A as com.cloudurable.jai.OpenAIClient
+    participant B as CreateModerationRequestSerializer
+    participant C as HttpClient
+    participant D as HttpResponse
+    participant E as CreateModerationRequest
+    participant F as CreateModerationResponse
+    participant G as HttpRequest
+
+    A->>+B: serialize(moderationRequest)
+    B-->>-A: jsonRequest
+    A->>+G: createRequestBuilderWithJsonBody("/moderations")
+    G-->>-A: requestBuilder
+    A->>+G: POST(HttpRequest.BodyPublishers.ofString(jsonRequest))
+    G-->>-A: requestBuilder
+    A->>+G: build()
+    G-->>-A: request
+    A->>+C: send(request, HttpResponse.BodyHandlers.ofString())
+    C-->>-A: response
+    A->>+A: getCreateModerationResponse(moderationRequest, response)
+    A->>+A: getErrorResponseForCreateModerationRequest(e, moderationRequest)
+    A-->>-B: moderationRequest
+    A-->>-D: response
+    A-->>-E: moderationRequest
+    A-->>-F: response

@@ -1,0 +1,33 @@
+sequenceDiagram
+    participant GetTopAINewsArticles
+    participant ObjectNode
+    participant System
+    participant OpenAIClient
+    participant ClientResponse
+    participant ChatRequest
+    participant ChatResponse
+    participant Message
+
+    GetTopAINewsArticles ->> ObjectNode: handleArticle(node)
+    loop Check author
+        ObjectNode -->> System: println("# " + node.getString("title"))
+        ObjectNode -->> ObjectNode: node.get("author")
+        alt author exists
+            ObjectNode -->> System: println("#### author: " + node.getString("author")) 
+        end
+    end
+
+    ObjectNode ->> OpenAIClient: OpenAIClient.builder()
+    OpenAIClient ->> OpenAIClient: setApiKey(System.getenv("OPENAI_API_KEY"))
+    OpenAIClient ->> OpenAIClient: build()
+    OpenAIClient ->> ChatRequest: ChatRequest.builder()
+    ChatRequest ->> Message: addMessage(Message.builder().role(Role.SYSTEM).content("All output shall be Markdown").build())
+    ChatRequest ->> Message: addMessage(Message.builder().role(Role.USER).content("First Summarize this article to less than 500 words while " + "getting all of the main points. Also Extract the author, publication, publication date, and link to the article ||| " + node).build())
+    ChatRequest ->> Message: addMessage(Message.builder().role(Role.USER).content("Then create 10 high level bullet points from the article").build())
+    ChatRequest ->> ChatRequest: build()
+    OpenAIClient ->> ClientResponse: client.chat(chatRequest)
+    ClientResponse ->> System: println(chat.getResponse().get().getChoices().get(0).getMessage().getContent())
+    else
+    ClientResponse -->> System: println("" + chat.getStatusCode().orElse(666) + "" + chat.getStatusMessage().orElse(""))
+    end
+    System -->> System: println("------")

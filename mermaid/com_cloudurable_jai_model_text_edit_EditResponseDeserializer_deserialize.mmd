@@ -1,0 +1,60 @@
+sequenceDiagram
+    participant caller as Client
+
+    participant EditResponseDeserializer as EditResponseDeserializer
+
+    caller->>EditResponseDeserializer: deserialize(jsonBody : String)
+    activate EditResponseDeserializer
+
+    EditResponseDeserializer->>JsonParserBuilder: builder()
+    activate JsonParserBuilder
+
+    JsonParserBuilder-->>EditResponseDeserializer: parser
+
+    EditResponseDeserializer->>parser: parse(jsonBody)
+    activate parser
+
+    parser-->>EditResponseDeserializer: objectNode
+
+    EditResponseDeserializer->>objectNode: getString("object")
+    activate objectNode
+
+    objectNode-->>EditResponseDeserializer: object
+
+    EditResponseDeserializer->>objectNode: getInt("created")
+    activate objectNode
+
+    objectNode-->>EditResponseDeserializer: createdTime
+
+    EditResponseDeserializer->>DeserializerUtils: deserializeUsage(objectNode.getObjectNode("usage"))
+    activate DeserializerUtils
+
+    DeserializerUtils-->>EditResponseDeserializer: usage
+
+    EditResponseDeserializer->>objectNode: getArrayNode("choices")
+    activate objectNode
+
+    objectNode-->>EditResponseDeserializer: choicesArray
+
+    EditResponseDeserializer->>choicesArray: mapObjectNode(choiceNode -> EditChoice.builder().index(choiceNode.getInt("index")).text(choiceNode.getString("text")).build())
+    activate choicesArray
+
+    choicesArray-->>EditResponseDeserializer: choices
+
+    EditResponseDeserializer->>EditResponse: builder()
+    activate EditResponse
+
+    EditResponse-->>EditResponseDeserializer: EditResponse
+
+    deactivate EditResponse
+
+    EditResponseDeserializer-->>caller: EditResponse
+    deactivate EditResponseDeserializer
+
+    caller->>EditResponse: |
+    object : String
+    created : Instant
+    usage : Usage
+    choices : List~EditChoice
+
+

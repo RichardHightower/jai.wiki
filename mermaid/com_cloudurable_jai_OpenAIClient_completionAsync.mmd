@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant cli as com.cloudurable.jai.OpenAIClient
+    participant cr as ClientResponse
+    participant crs as CompletionRequestSerializer
+    participant hrbjb as HttpRequest.Builder
+    participant hr as HttpRequest
+    participant hcs as HttpClient.sendAsync
+    participant hsr as HttpResponse.BodyHandlers.ofString
+
+    cli ->+ cr: completionAsync(completionRequest)
+    crs ->- cli: serialize(completionRequest)
+    cli ->+ hrbjb: createRequestBuilderWithJsonBody("/completions")
+    hrbjb ->- hrbjb: POST(HttpRequest.BodyPublishers.ofString(jsonRequest))
+    cli ->+ hr: requestBuilder.build()
+    cli ->+ hcs: sendAsync(request, hsr)
+    cli -->> hcs: Returns CompletableFuture
+    hcs -->> cli: getCompletionResponse(completionRequest, response)
+    cli -->> hcs: getErrorResponseForCompletionRequest(e, completionRequest)
+

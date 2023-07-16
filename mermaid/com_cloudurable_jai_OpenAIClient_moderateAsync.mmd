@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Client as "com.cloudurable.jai.OpenAIClient"
+    participant RequestSerializer as "CreateModerationRequestSerializer"
+    participant HttpClient as "httpClient"
+    participant HttpResponse as "HttpResponse.BodyHandlers.ofString"
+    participant CompletableFuture as "CompletableFuture"
+    participant CreateModerationResponse as "CreateModerationResponse"
+    
+    Client ->> RequestSerializer: moderationRequest
+    RequestSerializer ->> Client: jsonRequest
+    
+    Client ->> RequestBuilder: createRequestBuilderWithJsonBody("/moderations").POST(HttpRequest.BodyPublishers.ofString(jsonRequest))
+    RequestBuilder ->> HttpRequest: requestBuilder.build()
+    HttpClient ->> CompletableFuture: httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString()).thenApply(response -> getCreateModerationResponse(moderationRequest, response))
+    CompletableFuture ->> Client: CompletableFuture.failedFuture(e)
+    CompletableFuture ->> CreateModerationResponse: getCreateModerationResponse(moderationRequest, response)
+    CompletableFuture -->> Client: createCompletableFuture

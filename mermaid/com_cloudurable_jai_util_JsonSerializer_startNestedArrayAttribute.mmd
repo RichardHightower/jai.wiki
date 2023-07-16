@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant JsonSerializer
+    actor Caller
+    Caller->JsonSerializer: startNestedArrayAttribute(name:string)
+    JsonSerializer->JsonSerializer: trackAndAddCommaIfNeeded()
+    JsonSerializer->JsonSerializer: addAttributeName(name:string)
+    JsonSerializer->JsonSerializer: append(':')
+    JsonSerializer->JsonSerializer: push(0)
+    JsonSerializer->JsonSerializer: append('[')

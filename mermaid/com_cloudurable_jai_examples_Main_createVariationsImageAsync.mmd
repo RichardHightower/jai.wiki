@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant Main
+    participant OpenAIClient
+    participant CreateImageVariationRequest
+    participant ClientResponse
+    participant ImageResponse
+
+    Main->>+OpenAIClient: builder().setApiKey(System.getenv("OPENAI_API_KEY")).build()
+    Main->>+CreateImageVariationRequest: builder().imageFile(new File("super_hero.png")).n(5).responseFormat(ImageResponseFormat.URL).build()
+    Main->>+OpenAIClient: createImageVariationAsync(request)
+    OpenAIClient-->>-Main: response
+    Main->>+response: getResponse()
+    response-->>-Main: r
+    Main->>+System.out: println(r.toString())
+    Main->>+response: getResponse()
+    response-->>-Main: r
+    Main->>+System.out: println(r.getCreated())
+    Main->>+response: getException()
+    response-->>-Main: Throwable::printStackTrace
+    Main->>+response: getStatusMessage()
+    response-->>-Main: error, response.getStatusCode().orElse(0)

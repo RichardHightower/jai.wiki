@@ -1,0 +1,29 @@
+sequenceDiagram
+    participant Client as com.cloudurable.jai.OpenAIClient
+    participant ImageRequestSerializer
+    participant HttpClient
+    participant HttpResponse
+    participant CompletableFuture
+    participant EditImageRequest
+    participant ImageResponse
+    
+    Client->>+ImageRequestSerializer: buildEditForm(imageRequest)
+    ImageRequestSerializer->>-Client: form
+    
+    Client->>+Client: getEncodingContentType(form)
+    Client->>+Client: createRequestBuilderWithBody("/images/edits")
+    Client->>+Client: header("Content-Type", contentType)
+    Client->>+Client: POST(HttpRequest.BodyPublishers.ofByteArray(form.build()))
+    Client->>+Client: build()
+    Client->>+HttpClient: sendAsync(request, HttpResponse.BodyHandlers.ofString())
+    HttpClient-->>-Client: response
+    
+    Client->>+Client: getEditImageResponse(imageRequest, response)
+    Client->>+CompletableFuture: thenApply(...)
+    CompletableFuture-->>-Client: response
+    
+    Client->>+Client: getErrorResponseForEditImageRequest(e, imageRequest)
+    Client->>+CompletableFuture: exceptionally(...)
+    CompletableFuture-->>-Client: error response
+    
+    CompletableFuture->>-Client: return response

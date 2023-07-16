@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant client as OpenAIClient
+    participant builder as HttpRequest.Builder
+    participant request as HttpRequest
+    participant httpClient as HttpClient
+    participant response as HttpResponse
+    participant deserializer as ModelListResponseDeserializer
+    participant listModels as com.cloudurable.jai.OpenAIClient.listModels()
+    client -> builder: createRequestBuilderGet("/models")
+    builder -> request: build()
+    request -> httpClient: send(request, HttpResponse.BodyHandlers.ofString())
+    httpClient -> response: send(request, HttpResponse.BodyHandlers.ofString())
+    response -> deserializer: response.body()
+    deserializer -> listModels: ModelListResponseDeserializer.deserialize(response.body())
+    note right of listModels: Return ModelListResponse

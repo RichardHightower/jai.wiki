@@ -1,0 +1,62 @@
+sequenceDiagram
+    participant OpenAIClient
+    participant EditRequest
+    participant EditResponse
+    participant HttpRequest
+    participant HttpClient
+    participant HttpResponse
+    participant ClientResponse
+    participant HttpRequestBodyPublishers
+    participant HttpResponseBodyHandlers
+
+    OpenAIClient->>+EditRequest: editAsync(editRequest)
+    activate EditRequest
+
+    EditRequest->>+HttpRequestBodyPublishers: serialize(editRequest)
+    activate HttpRequestBodyPublishers
+    HttpRequestBodyPublishers-->>-EditRequest: jsonRequest
+    
+    EditRequest->>+HttpRequest: createRequestBuilderWithJsonBody("/edits")
+    activate HttpRequest
+
+    HttpRequest->>+HttpRequest: POST(HttpRequest.BodyPublishers.ofString(jsonRequest))
+    deactivate HttpRequestBodyPublishers
+    activate HttpRequest
+    HttpRequest-->>-HttpRequest: requestBuilder
+
+    HttpRequest-->>-EditRequest: request
+    
+    OpenAIClient->>+HttpClient: sendAsync(request, HttpResponse.BodyHandlers.ofString())
+    activate HttpClient
+    
+    HttpClient->>+HttpResponse: sendAsync(request, HttpResponse.BodyHandlers.ofString())
+    activate HttpResponse
+    
+    HttpClient-->>-OpenAIClient: Future<HttpResponse<String>>
+    deactivate HttpClient
+    OpenAIClient-->>-EditRequest: Future<HttpResponse<String>>
+    deactivate OpenAIClient
+    
+    HttpResponse-->>-HttpClient: response
+    activate HttpClient
+    
+    Note over HttpClient: process the response
+    
+    HttpClient-->>-HttpResponse: ClientResponse<EditRequest, EditResponse>
+    deactivate HttpClient
+    
+    HttpResponse-->>-OpenAIClient: response
+    deactivate HttpResponse
+    
+    OpenAIClient->>+EditRequest: getEditResponse(editRequest, response)
+    activate EditRequest
+    EditRequest-->>-OpenAIClient: ClientResponse<EditRequest, EditResponse>
+    deactivate EditRequest
+    OpenAIClient-->>-EditRequest: CompletableFuture<ClientResponse<EditRequest, EditResponse>>
+    deactivate OpenAIClient
+
+    OpenAIClient->>+EditRequest: getErrorResponseForCreateFineTuneRequest(e, editRequest)
+    activate EditRequest
+    EditRequest-->>-OpenAIClient: CompletableFuture<ClientResponse<EditRequest, EditResponse>>
+    deactivate EditRequest
+

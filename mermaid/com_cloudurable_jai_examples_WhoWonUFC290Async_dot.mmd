@@ -1,0 +1,48 @@
+sequenceDiagram
+    participant WhoWonUFC290Async
+    participant v1
+    participant v2
+    participant i
+    participant result
+    
+    activate WhoWonUFC290Async
+    activate v1
+    activate v2
+    activate i
+    activate result
+    
+    WhoWonUFC290Async->>v1: Get v1.length
+    v1-->>WhoWonUFC290Async: Return v1.length
+    WhoWonUFC290Async->>v2: Get v2.length
+    v2-->>WhoWonUFC290Async: Return v2.length
+    
+    alt Check if v1.length == v2.length
+        WhoWonUFC290Async->>v1: Get v1[0]
+        v1-->>WhoWonUFC290Async: Return v1[0]
+        WhoWonUFC290Async->>v2: Get v2[0]
+        v2-->>WhoWonUFC290Async: Return v2[0]
+        WhoWonUFC290Async->>result: Add v1[0] * v2[0]
+        result-->>WhoWonUFC290Async: Return current value of result
+        WhoWonUFC290Async->>i: Increment i
+        loop for each i in v1.length
+            WhoWonUFC290Async->>v1: Get v1[i]
+            v1-->>WhoWonUFC290Async: Return v1[i]
+            WhoWonUFC290Async->>v2: Get v2[i]
+            v2-->>WhoWonUFC290Async: Return v2[i]
+            WhoWonUFC290Async->>result: Add v1[i] * v2[i]
+            result-->>WhoWonUFC290Async: Return current value of result
+            WhoWonUFC290Async->>i: Increment i
+        end
+        
+        WhoWonUFC290Async-->>result: Return result
+        
+    else v1.length != v2.length
+        WhoWonUFC290Async-->>error: Assertion failed
+    end
+    
+    deactivate WhoWonUFC290Async
+    deactivate v1
+    deactivate v2
+    deactivate i
+    deactivate result
+

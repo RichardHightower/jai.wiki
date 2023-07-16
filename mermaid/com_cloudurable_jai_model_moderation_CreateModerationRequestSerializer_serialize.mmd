@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant Client
+    participant CreateModerationRequestSerializer
+    participant JsonSerializer
+    Client->>CreateModerationRequestSerializer: serialize(CreateModerationRequest request)
+    CreateModerationRequestSerializer->>JsonSerializer: startObject()
+    CreateModerationRequestSerializer->>JsonSerializer: addAttribute("input", request.getInput())
+    CreateModerationRequestSerializer->>JsonSerializer: addAttributeIf("model", request.getModel())
+    CreateModerationRequestSerializer->>JsonSerializer: endObject()
+    CreateModerationRequestSerializer-->>Client: return jsonSerializer.toString()

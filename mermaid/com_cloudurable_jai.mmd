@@ -1,0 +1,16 @@
+---
+title: Package com.cloudurable.jai
+---
+classDiagram
+    interface Client
+    
+    interface ClientAsync
+    
+    class OpenAIClient{
+        -SecretHolder apiKey
+        -String apiEndpoint
+        -HttpClient httpClient
+    }
+    
+    Client <|.. OpenAIClient: implements
+    ClientAsync <|.. OpenAIClient: implements

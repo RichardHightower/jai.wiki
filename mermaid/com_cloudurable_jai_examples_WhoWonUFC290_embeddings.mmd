@@ -1,0 +1,32 @@
+sequenceDiagram
+    participant client
+    participant OpenAIClient
+    participant EmbeddingRequest
+    participant Embedding
+    participant List~String
+    participant List~float[]
+    participant System
+
+    Note over client, EmbeddingRequest: Call embedding 
+    client ->> OpenAIClient: Create OpenAIClient instance
+    OpenAIClient ->> EmbeddingRequest: Create EmbeddingRequest object
+    EmbeddingRequest ->> List~String: Pass input list
+    
+    Note over EmbeddingRequest: Call builder method
+    List~String -->> EmbeddingRequest: Pass input to builder
+    
+    Note over client, OpenAIClient: Call builder method and pass API key
+    client ->> OpenAIClient: Call OpenAIClient builder
+    OpenAIClient -->> client: OpenAIClient instance
+    
+    Note over client, OpenAIClient: Call embedding method
+    client ->> OpenAIClient: Call embedding method with EmbeddingRequest
+    OpenAIClient ->> Embedding: Pass EmbeddingRequest
+    
+    Note over Embedding: Check if response is present
+    Embedding -->> Embedding: Check if response is present
+    Embedding -->> List~float[]: Return list of embeddings
+    
+    Note over Embedding: Handle no response case
+    Embedding -->> System: Print status code and message
+    System -->> Embedding: Throw IllegalStateException

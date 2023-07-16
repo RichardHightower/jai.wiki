@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant WeatherFunctionCallExample
+    participant Message
+    participant Role
+    participant ChatGPT
+    participant FunctionDefinition
+    participant ChatRequest
+    participant ChatResponse
+    participant Client
+
+
+    WeatherFunctionCallExample ->> Message: Create message with user query
+    WeatherFunctionCallExample ->> FunctionDefinition: Get function definition
+    WeatherFunctionCallExample ->> ChatRequest: Create chat request
+    WeatherFunctionCallExample ->> Client: Call client with chat request
+    
+    ChatRequest ->> ChatResponse: Send chat request
+    
+    ChatResponse ->> WeatherFunctionCallExample: Get chat response
+    WeatherFunctionCallExample ->> System.out: Print status code
+    WeatherFunctionCallExample ->> System.out: Print status message
+    WeatherFunctionCallExample ->> ChatResponse: Handle exceptions if any

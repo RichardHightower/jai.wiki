@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant jsonBody
+    participant parser
+    participant objectNode
+    participant id
+    participant object
+    participant createdTime
+    participant usage
+    participant choicesArray
+    participant choices
+    participant completionResponse
+
+    jsonBody->>parser: parse(jsonBody)
+    parser->>objectNode: asObject()
+    objectNode->>id: getString("id")
+    objectNode->>object: getString("object")
+    objectNode->>createdTime: getInt("created")
+    objectNode->>usage: getObjectNode("usage")
+    objectNode->>choicesArray: getArrayNode("choices")
+    choicesArray->>choices: mapObjectNode(choiceNode)
+    choicesNode->>choices: choiceNode.getString("finish_reason")
+    choicesNode->>choices: choiceNode.getInt("index")
+    choicesNode->>choices: choiceNode.getString("text")
+    choicesNode->>choices: getLogprobs(choiceNode)
+    choices->>completionResponse: CompletionChoice.builder().finishReason().index().text().logprobs().build()
+    completionResponse-->>jsonBody: return

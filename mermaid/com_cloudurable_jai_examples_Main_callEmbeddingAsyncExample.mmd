@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    participant Main
+    participant CountDownLatch
+    participant OpenAIClient
+    participant EmbeddingRequest
+    participant OpenAI API
+
+    Main->>CountDownLatch: Create latch
+    Main->>OpenAIClient: Create client
+    Main->>EmbeddingRequest: Create request
+    Main->>OpenAI API: Call embeddingAsync
+    OpenAI API->>OpenAIClient: Process request
+    alt if exception occurs
+        OpenAIClient-->>Main: Return null
+    else
+        OpenAIClient-->>Main: Return response
+        Main-->>OpenAI API: Handle response
+    end
+    Main->>CountDownLatch: Decrement latch
+    Main->>CountDownLatch: Await latch
+

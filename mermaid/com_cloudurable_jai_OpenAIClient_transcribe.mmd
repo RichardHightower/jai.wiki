@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant OpenAIClient
+    participant TranscriptionRequest
+    participant MultipartEntityBuilder
+    participant HttpRequest
+    participant HttpResponse
+    participant RequestResponseUtils
+    OpenAIClient ->> MultipartEntityBuilder: buildForm(transcriptionRequest)
+    Note left of OpenAIClient: Check if\nlanguage exists\nin transcriptionRequest
+    OpenAIClient ->> TranscriptionRequest: getLanguage()
+    TranscriptionRequest -->> OpenAIClient: language
+    OpenAIClient -->> MultipartEntityBuilder: form.addTextBody("language", transcriptionRequest.getLanguage())
+    MultipartEntityBuilder ->> OpenAIClient: form
+    Note left of OpenAIClient: Get encoding\ncontent type
+    OpenAIClient ->> MultipartEntityBuilder: getEncodingContentType(form)
+    MultipartEntityBuilder -->> OpenAIClient: contentType
+    OpenAIClient ->> HttpRequest: createRequestBuilderWithBody("/audio/transcriptions")
+    HttpRequest ->> HttpRequest: header("Content-Type", contentType)
+    HttpRequest -->> OpenAIClient: request
+    OpenAIClient ->> HttpRequest: POST(HttpRequest.BodyPublishers.ofByteArray(form.build()))
+    HttpRequest -->> OpenAIClient: request
+    OpenAIClient ->> HttpResponse: httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+    HttpResponse -->> OpenAIClient: response
+    OpenAIClient ->> RequestResponseUtils: getTranscriptionResponse(transcriptionRequest, response)
+    RequestResponseUtils -->> OpenAIClient: ClientResponse
+    OpenAIClient ->> OpenAIClient: return ClientResponse
+    Note right of OpenAIClient: Exception occurred\nin try block
+    OpenAIClient ->> RequestResponseUtils: getErrorResponseForTranscriptionRequest(e, transcriptionRequest)
+    RequestResponseUtils -->> OpenAIClient: ClientResponse
+    OpenAIClient ->> OpenAIClient: return ClientResponse

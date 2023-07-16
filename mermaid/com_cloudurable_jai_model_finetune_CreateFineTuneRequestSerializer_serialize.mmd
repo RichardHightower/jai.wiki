@@ -1,0 +1,37 @@
+sequenceDiagram
+    participant request as CreateFineTuneRequest
+    participant jsonSerializer as JsonSerializer
+    participant serializer as CreateFineTuneRequestSerializer
+
+    Note over request: Method parameters
+    
+    Note over serializer: CreateFineTuneRequestSerializer.serialize(request)
+    
+    jsonSerializer->serializer: startObject()
+    jsonSerializer->serializer: addAttribute("training-file", request.getTrainingFile())
+    jsonSerializer->serializer: addAttributeIf("validation_file", request.getValidationFile())
+    jsonSerializer->serializer: addAttributeIf("model", request.getModel())
+    jsonSerializer-->>serializer: IF request.getNEpochs() != 4
+    jsonSerializer->serializer: addAttributeIf("n_epochs", request.getNEpochs())
+    jsonSerializer-->>serializer: IF request.getBatchSize() != -1
+    jsonSerializer->serializer: addAttribute("batch_size", request.getBatchSize())
+    jsonSerializer-->>serializer: IF request.getLearningRateMultiplier() != -1
+    jsonSerializer->serializer: addAttribute("learning_rate_multiplier", request.getLearningRateMultiplier())
+    jsonSerializer-->>serializer: IF request.getPromptLossWeight() != 0.01
+    jsonSerializer->serializer: addAttribute("prompt_loss_weight", request.getPromptLossWeight())
+    jsonSerializer-->>serializer: IF !request.isComputeClassificationMetrics()
+    jsonSerializer->serializer: addAttribute("compute_classification_metrics", request.isComputeClassificationMetrics())
+    jsonSerializer-->>serializer: IF request.getClassificationNClasses() != -1
+    jsonSerializer->serializer: addAttribute("classification_n_classes", request.getClassificationNClasses())
+    jsonSerializer->serializer: addAttributeIf("classification_positive_class", request.getClassificationPositiveClass())
+    jsonSerializer-->>serializer: IF request.getClassificationBetas() != null
+    jsonSerializer->serializer: startNestedArrayAttribute("classification_betas")
+    loop request.getClassificationBetas()
+        jsonSerializer->serializer: addElement(f)
+    end
+    jsonSerializer->serializer: endArray()
+    jsonSerializer->serializer: addAttributeIf("suffix", request.getSuffix())
+    jsonSerializer->serializer: endObject()
+
+    serializer-->>jsonSerializer: return jsonSerializer.toString()
+

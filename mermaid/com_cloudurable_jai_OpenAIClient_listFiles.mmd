@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant OpenAIClient as OpenAIClient
+    participant HttpRequest.Builder as RequestBuilder
+    participant HttpRequest as Request
+    participant HttpResponse as Response
+    participant FileListResponse as FileListResponse
+    participant FileListResponseDeserializer as Deserializer
+    participant httpClient as HttpClient
+
+    OpenAIClient ->> RequestBuilder: createRequestBuilderGet("/files")
+    RequestBuilder ->> Request: build()
+    OpenAIClient ->> httpClient: send(request, HttpResponse.BodyHandlers.ofString())
+    httpClient ->> Response: send(request, HttpResponse.BodyHandlers.ofString())
+    Response ->> Deserializer: response.body()
+    Deserializer -->> FileListResponse: deserialize(response.body())
+    OpenAIClient ->> FileListResponse: return FileListResponse
+    alt Error
+        OpenAIClient ->> RuntimeException: throw new RuntimeException(e)
+    end
+
+
+

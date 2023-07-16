@@ -1,0 +1,44 @@
+sequenceDiagram
+    participant ClientResponse
+    participant TranslateRequest
+    participant MultipartEntityBuilder
+    participant HttpRequest
+    participant HttpResponse
+    participant HttpClient
+    participant RequestResponseUtils
+    participant ClientErrorResponse
+    participant AudioResponse
+
+    OpenAIClient ->> MultipartEntityBuilder: buildForm(translateRequest)
+    Note over MultipartEntityBuilder: Returns form object
+    MultipartEntityBuilder -->> OpenAIClient: form
+
+    OpenAIClient ->> OpenAIClient: getEncodingContentType(form)
+    Note over OpenAIClient: Returns contentType
+
+    OpenAIClient ->> OpenAIClient: createRequestBuilderWithBody("/audio/translations")
+    Note over OpenAIClient: Returns request builder
+
+    OpenAIClient ->> HttpRequest: POST(HttpRequest.BodyPublishers.ofByteArray(form.build()))
+    Note over HttpRequest: Returns request
+
+    OpenAIClient ->> HttpClient: send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+    Note over HttpClient: Returns response
+
+    OpenAIClient ->> RequestResponseUtils: getTranslateResponse(translateRequest, response)
+    Note over RequestResponseUtils: Returns ClientResponse
+
+    OpenAIClient ->> ClientResponse: return ClientResponse
+
+    OpenAIClient ->> ClientErrorResponse: ClientErrorResponse.builder()
+    Note over ClientErrorResponse: Returns builder object
+
+    OpenAIClient ->> ClientErrorResponse: builder.exception(e)
+    OpenAIClient ->> ClientErrorResponse: builder.request(translateRequest)
+    OpenAIClient ->> ClientErrorResponse: builder.build()
+    Note over ClientErrorResponse: Returns ClientErrorResponse
+
+    OpenAIClient ->> ClientErrorResponse: return ClientErrorResponse
+
+    OpenAIClient ->> AudioResponse: RequestResponseUtils.getTranslateResponse(translateRequest, response)
+    Note over AudioResponse: Returns AudioResponse

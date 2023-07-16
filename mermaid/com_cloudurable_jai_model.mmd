@@ -1,0 +1,36 @@
+---
+title: Package com.cloudurable.jai.model
+---
+classDiagram
+    interface Response
+    
+    class SecretHolder{
+        -char[] secret
+    }
+    
+    class ClientSuccessResponse{
+        -Q request
+        -A response
+        -int statusCode
+        -String statusMessage
+    }
+    
+    class ClientErrorResponse{
+        -Q request
+        -Throwable exception
+    }
+    
+    class Usage{
+        -int promptTokens
+        -int completionTokens
+        -int totalTokens
+    }
+
+    interface Request
+
+    interface ClientResponse
+
+    interface Response <|.. ClientSuccessResponse
+    interface Response <|.. ClientErrorResponse
+    ClientResponse <|.. ClientSuccessResponse: implements
+    ClientResponse <|.. ClientErrorResponse: implements

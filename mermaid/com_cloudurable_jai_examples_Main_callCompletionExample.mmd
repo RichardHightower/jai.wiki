@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant Main
+    participant OpenAIClient
+    participant CompletionRequest
+    participant ClientResponse
+    participant CompletionResponse
+
+    Main->>OpenAIClient: builder().setApiKey(System.getenv("OPEN_AI_KEY")).build();
+    activate OpenAIClient
+    OpenAIClient->>CompletionRequest: builder().model("text-davinci-003").maxTokens(500).prompt("What is AI?").completionCount(3).build();
+    activate CompletionRequest
+    OpenAIClient->>ClientResponse: completion(request)
+    activate ClientResponse
+    ClientResponse-->>Main: response
+    deactivate ClientResponse
+    alt response has completion
+        ClientResponse->>CompletionResponse: getChoices().forEach(System.out::println)
+        activate CompletionResponse
+        deactivate CompletionResponse
+    else response has exception
+        ClientResponse->>Throwable: printStackTrace()
+    end
+    ClientResponse->>Main: getStatusMessage().ifPresent(error -> System.out.printf("status message %s %d \n", error, response.getStatusCode().orElse(0)))
+
+    deactivate OpenAIClient
+    deactivate CompletionRequest

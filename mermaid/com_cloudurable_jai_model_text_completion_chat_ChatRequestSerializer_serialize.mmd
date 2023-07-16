@@ -1,0 +1,56 @@
+sequenceDiagram
+participant ChatRequestSerializer
+participant JsonSerializer
+participant SerializerUtils
+participant ChatRequest
+participant Message
+participant FunctionDef
+participant ObjectParameter
+
+ChatRequestSerializer->>JsonSerializer: serialize(chatRequest)
+JsonSerializer-->>SerializerUtils: outputModel(chatRequest, jsonBodyBuilder)
+SerializerUtils->>ChatRequest: getMessages()
+JsonSerializer-->>SerializerUtils: outputTextParams(chatRequest, jsonBodyBuilder)
+ChatRequest-->>ChatRequest: getFunctionalCall()
+JsonSerializer-->>SerializerUtils: outputCompletionParams(chatRequest, jsonBodyBuilder)
+JsonSerializer-->>JsonSerializer: startObject()
+JsonSerializer->>JsonSerializer: startNestedArrayAttribute("messages")
+loop messages
+    JsonSerializer-->>JsonSerializer: startNestedObjectElement()
+    JsonSerializer->>Message: getRole()
+    Message-->>String: role
+    JsonSerializer->>Message: getContent()
+    Message-->>String: content
+    Message-->>String: name
+    JsonSerializer-->>JsonSerializer: addAttribute("role", role.toLowerCase())
+    JsonSerializer-->>JsonSerializer: addAttribute("content", content)
+    JsonSerializer-->>JsonSerializer: addAttribute("name", name)
+    JsonSerializer-->>JsonSerializer: endObject()
+end
+JsonSerializer-->>JsonSerializer: endArray()
+JsonSerializer->>JsonSerializer: addAttribute("function_call", "auto")
+JsonSerializer->>JsonSerializer: addAttribute("function_call", "none")
+JsonSerializer-->>ChatRequest: getFunctionalCall()
+ChatRequest-->>FunctionalCall: functionalCall
+JsonSerializer-->>JsonSerializer: startNestedObjectAttribute("function_call")
+JsonSerializer->>FunctionalCall: getName()
+JsonSerializer-->>JsonSerializer: addAttribute("name", name)
+FunctionalCall-->>JsonSerializer: getArguments()
+JsonSerializer-->>JsonSerializer: addAttribute("arguments", arguments.toString())
+JsonSerializer-->>JsonSerializer: endObject()
+JsonSerializer-->>JsonSerializer: startNestedArrayAttribute("functions")
+loop functions
+    JsonSerializer-->>JsonSerializer: startNestedObjectElement()
+    JsonSerializer-->>FunctionDef: getName()
+    FunctionDef-->>String: name
+    JsonSerializer-->>FunctionDef: getParameters()
+    FunctionDef-->>ObjectParameter: parameters
+    JsonSerializer-->>JsonSerializer: addAttribute("name", name)
+    JsonSerializer-->>FunctionDef: writeObjectParameter(jsonBodyBuilder, parameters)
+    JsonSerializer-->>JsonSerializer: endObject()
+    JsonSerializer-->>JsonSerializer: endObject()
+end
+JsonSerializer-->>JsonSerializer: endArray()
+JsonSerializer->>SerializerUtils: endObject()
+JsonSerializer-->>String: toString()
+JsonSerializer-->>ChatRequestSerializer: json

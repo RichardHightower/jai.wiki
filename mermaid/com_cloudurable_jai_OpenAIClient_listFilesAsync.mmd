@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant OpenAIClient
+    participant HttpRequestBuilder
+    participant HttpRequest
+    participant HttpClient
+    participant HttpResponse
+    participant FileListResponseDeserializer
+    participant CompletableFuture
+    
+    OpenAIClient->>+HttpRequestBuilder: createRequestBuilderGet("/files")
+    HttpRequestBuilder->>+HttpRequest: build()
+    note over OpenAIClient: Create request
+    HttpRequest->>-HttpClient: sendAsync(request, HttpResponse.BodyHandlers.ofString())
+    HttpClient->>-HttpResponse: Response
+    HttpResponse->>+CompletableFuture: body()
+    HttpResponse-->>-CompletableFuture: FileListResponseDeserializer.deserialize(body)
+    CompletableFuture-->>-OpenAIClient: listFilesAsync()
+    note right of OpenAIClient: Returns a CompletableFuture<FileListResponse>
+    alt If exception occurs
+        OpenAIClient->>-CompletableFuture: failedFuture(e)
+    end

@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant Client
+  participant OpenAIClient
+  participant HttpClient
+  participant HttpResponse
+  
+  Client->>+OpenAIClient: deleteFineTuneAsync(id: string)
+  OpenAIClient->>+HttpClient: createRequestBuilder("/models/" + id).DELETE()
+  HttpClient->>-OpenAIClient: request
+  OpenAIClient->>+HttpClient: httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+  HttpClient->>-HttpResponse: response
+  OpenAIClient->>+DeleteFineTuneResponseDeserializer: DeleteFineTuneResponseDeserializer.deserialize(response.body())
+  DeleteFineTuneResponseDeserializer-->>-OpenAIClient: deleteFineTuneResponse
+  OpenAIClient-->>-Client: CompletableFuture<DeleteFineTuneResponse>
+  note over OpenAIClient: catch(Exception e)
+  OpenAIClient--xClient: CompletableFuture.failedFuture(e)
+

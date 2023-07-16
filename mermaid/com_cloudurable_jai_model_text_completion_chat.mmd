@@ -1,0 +1,43 @@
+---
+title: Package com.cloudurable.jai.model.text.completion.chat
+---
+classDiagram
+    class Message{
+        -Role role
+        -String content
+        -String name
+        -FunctionalCall functionCall
+    }
+
+    class ChatRequest{
+        +FunctionalCall AUTO
+        +FunctionalCall NONE
+        -List<Message> messages
+        -List<FunctionDef> functions
+        -FunctionalCall functionalCall
+    }
+
+    class ChatChoice{
+        -Message message
+    }
+
+    class ChatResponse{
+        -List<ChatChoice> choices
+    }
+
+    class ChatResponseDeserializer{
+        
+    }
+
+    class ChatRequestSerializer{
+        
+    }
+
+    CommonCompletionRequest <|-- ChatRequest: extends
+    Choice <|-- ChatChoice: extends
+    TextResponse <|-- ChatResponse: extends
+    ChatRequest "1" o-- "*" Message: has-many
+    ChatRequest "1" o-- "*" FunctionDef: has-many
+    ChatRequest "1" o-- "1" FunctionalCall: has-a
+    ChatChoice "1" o-- "1" Message: has-a
+    ChatResponse "1" o-- "*" ChatChoice: has-many

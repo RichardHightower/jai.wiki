@@ -1,0 +1,43 @@
+---
+title: Package Text Completion (com.cloudurable.jai.model.text.completion)
+---
+classDiagram
+    class CompletionChoice{
+        -String text
+        -List<Integer> logprobs
+    }
+
+    class CompletionRequestSerializer{
+    }
+
+    class CommonCompletionRequest{
+        boolean stream
+        List<String> stop
+        int maxTokens
+        float presencePenalty
+        float frequencyPenalty
+        Map<Integer, Float> logitBias
+        String user
+    }
+
+    class CompletionResponseDeserializer{
+    }
+
+    class CompletionResponse{
+        -List<CompletionChoice> choices
+    }
+
+    class CompletionRequest{
+        -String prompt
+        -String suffix
+        -int bestOf
+        -Integer logprobs
+        -boolean echo
+    }
+
+    Choice <|-- CompletionChoice: extends
+    TextRequest <|-- CommonCompletionRequest: extends
+    CommonCompletionRequest o-- "1" CompletionRequest: has-a
+    TextResponse <|-- CompletionResponse: extends
+    CommonCompletionRequest <|-- CompletionRequest: extends
+    CommonCompletionRequest "1" o-- "*" CompletionChoice: has-many

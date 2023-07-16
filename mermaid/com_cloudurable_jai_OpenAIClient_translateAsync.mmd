@@ -1,0 +1,40 @@
+sequenceDiagram
+    participant Client as com.cloudurable.jai.OpenAIClient
+    participant RequestBuilder as HttpRequestBuilder
+    participant RequestUtils as RequestResponseUtils
+    participant HttpClient as java.net.http.HttpClient
+    participant ResponseUtils as RequestResponseUtils
+    participant CompletableFuture as java.util.concurrent.CompletableFuture
+    
+    Client->>+RequestBuilder: buildForm(translateRequest)
+    RequestBuilder->>Client: form
+    
+    alt Success
+        Client->>+RequestBuilder: getEncodingContentType(form)
+        RequestBuilder->>Client: contentType
+        
+        Client->>+RequestBuilder: createRequestBuilderWithBody("/audio/translations")
+        RequestBuilder->>Client: request
+        
+        Client->>+RequestBuilder: header("Content-Type", contentType)
+        RequestBuilder->>Client: request
+        
+        Client->>+RequestBuilder: POST(HttpRequest.BodyPublisehrs.ofByteArray(form.build()))
+        RequestBuilder->>Client: request
+        
+        Client->>+HttpClient: sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+        alt Success
+            HttpClient->>ResponseUtils: getTranslateResponse(translateRequest, response)
+            ResponseUtils->>HttpClient: response
+            ResponseUtils->>-CompletableFuture: CompletableFuture<ClientResponse<TranslateRequest, AudioResponse>>
+        else Exception
+            HttpClient->>ResponseUtils: getErrorResponseForTranslateRequest(e, translateRequest)
+            ResponseUtils->>HttpClient: e
+            ResponseUtils->>-CompletableFuture: CompletableFuture<ClientResponse<TranslateRequest, AudioResponse>>
+        end
+        
+        CompletableFuture-->>Client: CompletableFuture<ClientResponse<TranslateRequest, AudioResponse>>
+    else Exception
+        Client->>+CompletableFuture: failedFuture(ex)
+        CompletableFuture-->>Client: CompletableFuture<ClientResponse<TranslateRequest, AudioResponse>>
+    end

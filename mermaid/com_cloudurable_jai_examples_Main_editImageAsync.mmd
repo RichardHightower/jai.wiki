@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant Main as com.cloudurable.jai.examples.Main
+    participant OpenAIClient as OpenAIClient
+    participant EditImageRequest as EditImageRequest
+    participant ClientResponse as ClientResponse
+    participant ImageResponse as ImageResponse
+
+    Main->>+OpenAIClient: builder()
+    OpenAIClient->>+EditImageRequest: builder()
+    EditImageRequest->>+ClientResponse: builder()
+    ClientResponse->>+OpenAIClient: editImageAsync(request).get()
+    OpenAIClient->>-ClientResponse: response
+    Note over Main, ClientResponse: Check response
+    ClientResponse->>ImageResponse: getResponse()
+    ImageResponse->>Main: System.out.println(r.toString())
+    ClientResponse->>ImageResponse: getResponse()
+    ImageResponse->>Main: System.out.println(r.getCreated())
+    ClientResponse->>Throwable: getException()
+    Throwable->>Throwable: printStackTrace()
+    ClientResponse->>Main: getStatusMessage()
+    Note over Main, ClientResponse: Print status message

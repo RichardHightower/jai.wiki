@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant message
+    participant builder
+    participant functionCallNode
+    participant funcBuilder
+    
+    message->>builder: content, name
+    message->>builder: role
+    message->>message: function_call
+    message->>functionCallNode: name, arguments
+    functionCallNode-->>funcBuilder: name
+    functionCallNode-->>funcBuilder: arguments
+    builder-->>funcBuilder: functionCall
+    builder-->>builder: build()
+    builder->>message: return built message

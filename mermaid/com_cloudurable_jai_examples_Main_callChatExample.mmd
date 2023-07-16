@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant Main as com.cloudurable.jai.examples.Main
+    participant client as OpenAIClient
+    participant chatRequest as ChatRequest
+    participant response as ClientResponse<ChatRequest, ChatResponse>
+    participant chatResponse as ChatResponse
+    participant System as System.out
+
+    Main->>client: Create the client
+    Note right of client: setApiKey(System.getenv("OPEN_AI_KEY")).build()
+    Main->>chatRequest: Create the chat request
+    Note right of chatRequest: model("gpt-3.5-turbo")\naddMessage(Message.builder().content("What is AI?").role(Role.USER).build())\ncompletionCount(5).build()
+    Main->>client: Call Open AI API with chat message
+    client->>response: chat(chatRequest)
+    response->>chatResponse: getResponse()
+    Note right of chatResponse: getChoices().forEach(System.out::println)
+    response->>Throwable: getException()
+    Note right of Throwable: printStackTrace
+    response->>System: getStatusMessage()
+    Note right of System: printf("status message %s %d \n", error, response.getStatusCode().orElse(0))

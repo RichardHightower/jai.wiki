@@ -1,0 +1,27 @@
+---
+title: Package Moderation (com.cloudurable.jai.model.moderation)
+---
+classDiagram
+    class CreateModerationRequest{
+        -String input
+        -String model
+    }
+    
+    class CreateModerationRequestSerializer{
+
+    }
+
+    class CreateModerationResponse{
+        -String id
+        -String model
+        -ArrayNode results
+    }
+
+    class CreateModerationResponseDeserializer{
+
+    }
+    
+    Request <|-- CreateModerationRequest: implements
+    CreateModerationRequest "1" o-- "1" CreateModerationRequestSerializer: has-a
+    Response <|-- CreateModerationResponse: implements
+    CreateModerationResponse "1" o-- "1" CreateModerationResponseDeserializer: has-a

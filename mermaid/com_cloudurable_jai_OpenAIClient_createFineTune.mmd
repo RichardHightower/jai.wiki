@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant Client as com.cloudurable.jai.OpenAIClient
+    participant Serializer as CreateFineTuneRequestSerializer
+    participant HttpRequestBuilder as HttpRequest.Builder
+    participant HttpClient as httpClient
+    participant HttpRequest
+    
+    Client ->> Serializer: serialize(createFineTuneRequest)
+    Serializer -->> Client: jsonRequest
+    
+    Client ->> HttpRequestBuilder: createRequestBuilderWithJsonBody("/fine-tunes")
+    HttpRequestBuilder ->> HttpRequestBuilder: POST(HttpRequest.BodyPublishers.ofString(jsonRequest))
+    HttpRequestBuilder -->> Client: requestBuilder
+    
+    Client ->> HttpRequestBuilder: build()
+    HttpRequestBuilder -->> Client: request
+    
+    Client ->> HttpClient: send(request, HttpResponse.BodyHandlers.ofString())
+    HttpClient -->> Client: response
+    
+    Client ->> Client: getCreateFineTuneResponse(createFineTuneRequest, response)
+    Client -->> Client: return response
+    
+    Client ->> Client: getErrorResponseForCreateFineTuneRequest(e, createFineTuneRequest)
+    Client -->> Client: return errorResponse

@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant Client as com.cloudurable.jai.OpenAIClient
+    participant ImageRequestSerializer
+    participant HttpClient
+    participant HttpResponse
+    participant CompletableFuture
+    participant CreateImageRequest
+    participant ImageResponse
+    participant ClientResponse
+
+    Client->>+ImageRequestSerializer: buildJson(imageRequest)
+    ImageRequestSerializer-->>-Client: jsonRequest
+
+    Client->>Client: createRequestBuilderWithJsonBody("/images/generations")
+    Client->>Client: POST(HttpRequest.BodyPublishers.ofString(jsonRequest))
+    Client->>+HttpClient: sendAsync(request, HttpResponse.BodyHandlers.ofString())
+    HttpClient-->>-Client: response
+
+    Client->>Client: getCreateImageResponse(imageRequest, response)
+    Client->>+CompletableFuture: exceptionally(e -> getErrorResponseForCreateImageRequest(e, imageRequest))
+    CompletableFuture-->>-Client: response
+
+    Client->>Client: return response
+
+    alt Success Response
+    Client->>+CompletableFuture: thenApply(response -> getCreateImageResponse(imageRequest, response))
+    CompletableFuture-->>-Client: response
+
+    Client-->>-CompletableFuture: return response
+    end

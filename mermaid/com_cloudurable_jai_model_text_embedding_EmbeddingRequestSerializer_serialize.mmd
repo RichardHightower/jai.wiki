@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant Request as EmbeddingRequest
+    participant  JsonSerializer as jsonBodyBuilder
+    participant String as result
+    
+    Request->>jsonBodyBuilder: getInput()
+    alt Size is 1
+        jsonBodyBuilder-->>Request: get(0)
+    else Size is greater than 1
+        jsonBodyBuilder-->>Request: startNestedArrayAttribute("input")
+        loop for each input
+            Request->>jsonBodyBuilder: getInput()
+            jsonBodyBuilder-->>Request: addElement(in)
+        end
+        jsonBodyBuilder-->>Request: endArray()
+    end
+    Request->>jsonBodyBuilder: getModel()
+    jsonBodyBuilder-->>result: toString()
+    Note right of result: JSON request body\nfor an open ai API chat request
+

@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant Main
+    participant OpenAIClient
+    participant CreateImageRequest
+    participant ClientResponse
+    participant ImageResponse
+
+    Main->>OpenAIClient: create client
+    Main->>CreateImageRequest: create request
+    Main->>OpenAIClient: client.createImageAsync(request)
+    OpenAIClient->>ClientResponse: get()
+    ClientResponse->>ImageResponse: getResponse()
+    ImageResponse-->>Main: print response
+    ClientResponse->>ImageResponse: getCreated()
+    ImageResponse-->>Main: print created
+    ClientResponse->>Throwable: getException()
+    Throwable-->>Main: print stack trace
+    ClientResponse->>Main: getStatusMessage()
+    Main-->>Main: print status message

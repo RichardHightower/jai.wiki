@@ -1,0 +1,50 @@
+---
+title: Package com.cloudurable.jai.model.image
+---
+classDiagram
+    class ImageResponse{
+        -Instant created
+        -List<ImageResponseData> data
+    }
+
+    class ImageResponseDeserializer{
+        
+    }
+
+    class ImageResponseData{
+        -URI url
+    }
+
+    class ImageRequest{
+        -int n
+        -ImageSize size
+        -ImageResponseFormat responseFormat
+        -String user
+    }
+
+    class CreateImageVariationRequest{
+        -byte[] imageBody
+        -String imageFileName
+    }
+
+    class CreateImageRequest{
+        -String prompt
+    }
+
+    class EditImageRequest{
+        -String prompt
+        -byte[] imageBody
+        -String imageFileName
+        -byte[] maskBody
+        -String maskImageFileName
+    }
+
+    class ImageRequestSerializer{
+        
+    }
+
+    Response <|-- ImageResponse: implements
+    Request <|-- ImageRequest: implements
+    ImageRequest <|-- CreateImageVariationRequest: extends
+    ImageRequest <|-- CreateImageRequest: extends
+    ImageRequest <|-- EditImageRequest: extends

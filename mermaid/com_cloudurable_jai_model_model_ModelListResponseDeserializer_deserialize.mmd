@@ -1,0 +1,37 @@
+sequenceDiagram
+    participant Caller
+    participant deserializeMethod
+    participant ModelListResponseBuilder
+    participant JsonParserBuilder
+    participant JsonParser
+    participant ObjectNode
+    participant ModelDataBuilder
+
+
+    Caller->>+deserializeMethod: deserialize(json:String):ModelListResponse
+    deserializeMethod->>+ModelListResponseBuilder: Builder()
+    deserializeMethod->>+JsonParserBuilder: builder()
+    JsonParserBuilder-->>-deserializeMethod: JsonParserBuilder
+    deserializeMethod->>+JsonParser: build()
+    deserializeMethod->>+ObjectNode: parse(json)
+    ObjectNode-->>-deserializeMethod: objectNode
+    deserializeMethod->>+ModelListResponseBuilder: object(object)
+    deserializeMethod->>+ObjectNode: getString("object")
+    ObjectNode-->>-deserializeMethod: object
+    deserializeMethod->>+ObjectNode: getArrayNode("data")
+    ObjectNode-->>-deserializeMethod: arrayNode
+    deserializeMethod->>+ModelDataBuilder: builder()
+    deserializeMethod->>+ObjectNode: getString("id")
+    ObjectNode-->>-deserializeMethod: id
+    deserializeMethod->>+ObjectNode: getString("owned_by")
+    ObjectNode-->>-deserializeMethod: ownedBy
+    deserializeMethod->>+ObjectNode: getString("object")
+    ObjectNode-->>-deserializeMethod: object
+    deserializeMethod->>+ObjectNode: getArrayNode("permission")
+    ObjectNode-->>-deserializeMethod: permission
+    deserializeMethod->>+ModelDataBuilder: build()
+    ModelDataBuilder-->>-deserializeMethod: ModelData
+    deserializeMethod->>+ModelListResponseBuilder: data(data)
+    deserializeMethod->>+ModelListResponseBuilder: build()
+    ModelListResponseBuilder-->>-deserializeMethod: ModelListResponse
+    deserializeMethod-->>-Caller: ModelListResponse

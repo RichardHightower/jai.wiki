@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant Caller
+    participant GetTopAINewsArticles
+    participant HttpClient
+    participant JsonParserBuilder
+
+    Caller->>GetTopAINewsArticles: searchNews(query, start, end, pageSize)
+    GetTopAINewsArticles->>System: println(query)
+    activate GetTopAINewsArticles
+    GetTopAINewsArticles->>HttpClient: send(HttpRequest.newBuilder().uri(URI.create(url)).GET().setHeader("Content-Type", "application/json").build(), HttpResponse.BodyHandlers.ofString())
+    activate HttpClient
+    HttpClient-->>GetTopAINewsArticles: response
+    deactivate HttpClient
+    alt response.statusCode() >= 200 && response.statusCode() < 299
+        GetTopAINewsArticles->>JsonParserBuilder: builder().build().parse(response.body()).atPath("articles").asCollection().asArray()
+        activate JsonParserBuilder
+        JsonParserBuilder-->>GetTopAINewsArticles: ArrayNode
+        deactivate JsonParserBuilder
+        GetTopAINewsArticles-->>Caller: ArrayNode
+    else
+        GetTopAINewsArticles->>Caller: IllegalStateException
+    end
+    deactivate GetTopAINewsArticles

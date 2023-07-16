@@ -1,0 +1,40 @@
+sequenceDiagram
+    participant WhoWonUFC290Async as WhoWonUFC290Async
+    participant searchNewsFunc as searchNewsFunc
+    participant System as System
+    participant Instant as Instant
+    participant URLEncoder as URLEncoder
+    participant StandardCharsets as StandardCharsets
+    participant String as String
+    participant HttpClient as HttpClient
+    participant CompletableFuture as CompletableFuture
+    participant HttpRequest as HttpRequest
+    participant URI as URI
+    participant HttpResponse as HttpResponse
+    participant JsonParserBuilder as JsonParserBuilder
+    participant IllegalStateException as IllegalStateException
+
+    Note over WhoWonUFC290Async, searchNewsFunc: Class and method
+
+    WhoWonUFC290Async->>+searchNewsFunc: searchNewsFunc(query, start, end, pageSize)
+    alt Try block
+        Note over searchNewsFunc: Constructing url
+        searchNewsFunc->>+System: System.getenv("NEWS_API_KEY")
+        searchNewsFunc->>-URLEncoder: URLEncoder.encode(query, StandardCharsets.UTF_8)
+        searchNewsFunc->>+Instant: dateStr(start)
+        searchNewsFunc->>+Instant: dateStr(end)
+        searchNewsFunc->>+HttpClient: HttpClient.newHttpClient()
+        searchNewsFunc->>+HttpRequest: HttpRequest.newBuilder().uri(URI.create(url)).GET().setHeader("Content-Type", "application/json").build()
+        HttpRequest->>+HttpClient: sendAsync()
+        alt Success response
+            HttpResponse->>+System: response.statusCode() >= 200 && response.statusCode() < 299
+            HttpResponse->>+JsonParserBuilder: JsonParserBuilder.builder().build().parse(response.body()).atPath("articles").asCollection().asArray()
+            JsonParserBuilder->>-searchNewsFunc: articles
+        else Error response
+            HttpResponse->>+IllegalStateException: throw new IllegalStateException(" status code " + response.statusCode() + " " + response.body())
+        end
+    else Catch block
+        searchNewsFunc->>-Exception: CompletableFuture.failedFuture(ex)
+    end
+    searchNewsFunc->>-WhoWonUFC290Async: CompletableFuture<ArrayNode>
+

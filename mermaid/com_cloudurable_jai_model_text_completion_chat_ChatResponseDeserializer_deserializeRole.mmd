@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant ChatResponseDeserializer
+    participant Role
+    
+    ChatResponseDeserializer->>ChatResponseDeserializer: deserializeRole(role)
+    alt role == "system"
+        ChatResponseDeserializer->>Role: return Role.SYSTEM
+    else if role == "user"
+        ChatResponseDeserializer->>Role: return Role.USER
+    else if role == "assistant"
+        ChatResponseDeserializer->>Role: return Role.ASSISTANT
+    else if role == "function"
+        ChatResponseDeserializer->>Role: return Role.FUNCTION
+    else
+        ChatResponseDeserializer->>Role: return Role.OTHER
+    end

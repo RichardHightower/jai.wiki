@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant EditRequestSerializer as Serializer
+    participant EditRequest as Request
+    participant JsonSerializer as JsonBuilder
+    
+    Serializer->>JsonBuilder: Create an instance of JsonSerializer
+    Serializer->>JsonBuilder: Start JSON request body
+    Serializer->>EditRequest: Retrieve request attributes
+    Serializer->>JsonBuilder: Output request attributes
+    Serializer->>JsonBuilder: Add 'input' attribute
+    Serializer->>JsonBuilder: Add 'instruction' attribute
+    Serializer->>JsonBuilder: Output text parameters
+    Serializer->>JsonBuilder: End JSON request body
+    Serializer->>JsonBuilder: Get JSON as string
+    Serializer-->>JsonBuilder: Return JSON string

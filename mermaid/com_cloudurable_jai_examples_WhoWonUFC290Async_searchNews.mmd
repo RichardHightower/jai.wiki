@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant SoftwareEngineer
+    participant WhoWonUFC290Async
+    participant CompletableFuture
+    participant ArrayNode
+    SoftwareEngineer->>WhoWonUFC290Async: searchNews(query)
+    alt query is not null or empty
+        WhoWonUFC290Async->>System.out: print "searchNews query"
+        loop 5 times
+            WhoWonUFC290Async-->>WhoWonUFC290Async: Call searchNewsFunc(query, start, end, 5)
+            WhoWonUFC290Async-->>CompletableFuture: return CompletableFuture<ArrayNode>
+            alt searchNewsFunc returns ArrayNode
+                CompletableFuture-->>ArrayNode: return ArrayNode
+            else searchNewsFunc throws Exception
+                CompletableFuture-->>CompletableFuture: return Exception
+            end
+        end
+    else query is null or empty
+        SoftwareEngineer->>WhoWonUFC290Async: throw Exception
+    end

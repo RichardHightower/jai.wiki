@@ -1,0 +1,36 @@
+---
+title: Package com.cloudurable.jai.model.text
+---
+classDiagram
+    class SerializerUtils{
+        
+    }
+
+    class TextResponse{
+        -String id
+        -String object
+        -Instant created
+        -Usage usage
+    }
+    
+    class Choice{
+        -int index
+        -FinishReason finishReason
+    }
+    
+    class DeserializerUtils{
+        
+    }
+    
+    class TextRequest{
+        -String model
+        -float temperature
+        -float topP
+        -int completionCount
+    }
+    
+    SerializerUtils --|> TextResponse: extends
+    TextResponse --|> Response: implements
+    TextResponse  "1" o--  "*" Choice: has-many
+    DeserializerUtils --|> TextRequest: extends
+    TextRequest --|> Request: implements

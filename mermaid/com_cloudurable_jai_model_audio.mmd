@@ -1,0 +1,29 @@
+---
+title: Package Audio (com.cloudurable.jai.model.audio)
+---
+classDiagram
+    class AudioRequest{
+        -byte[] file
+        -String fileName
+        -String model
+        -String prompt
+        -AudioResponseFormat responseFormat
+        -float temperature
+    }
+    class AudioRequestSerializer{
+
+    }
+    class AudioResponse{
+        -String body
+        -AudioResponseFormat responseFormat
+        -ObjectNode objectNode
+    }
+    class TranslateRequest{
+        
+    }
+    class TranscriptionRequest{
+        -String language
+    }
+
+    AudioRequest <|-- TranslateRequest: extends
+    AudioRequest <|-- TranscriptionRequest: extends

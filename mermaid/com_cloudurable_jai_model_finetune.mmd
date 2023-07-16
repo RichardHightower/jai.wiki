@@ -1,0 +1,86 @@
+---
+title: Package com.cloudurable.jai.model.finetune
+---
+classDiagram
+    class ListFineTuneEventResponse{
+        -String object
+        -List<FineTuneEvent> data
+    }
+    
+    class DeleteFineTuneResponse{
+        -String id
+        -String object
+        -boolean deleted
+    }
+    
+    class ListFineTuneResponse{
+        -String object
+        -List<FineTuneData> data
+    }
+    
+    class DeleteFineTuneResponseDeserializer{
+        
+    }
+    
+    class ListFineTuneEventResponseDeserializer{
+        
+    }
+    
+    class CreateFineTuneRequestSerializer{
+        
+    }
+    
+    class FineTuneEvent{
+        -String object
+        -String level
+        -String message
+        -Instant createdAt
+    }
+    
+    class FineTuneDataDeserializer{
+        
+    }
+    
+    class CreateFineTuneRequest{
+        -String model
+        -String trainingFile
+        -String validationFile
+        -int nEpochs
+        -int batchSize
+        -float learningRateMultiplier
+        -float promptLossWeight
+        -boolean computeClassificationMetrics
+        -int classificationNClasses
+        -String classificationPositiveClass
+        -float[] classificationBetas
+        -String suffix
+    }
+    
+    class FineTuneData{
+        -String id
+        -String object
+        -Instant createdAt
+        -String fineTunedModel
+        -ObjectNode hyperParams
+        -ArrayNode resultFiles
+        -String status
+        -ArrayNode trainingFiles
+        -ArrayNode validationFiles
+        -Instant updatedAt
+        -String organizationId
+        -ArrayNode events
+    }
+    
+    class ListFineTuneResponseDeserializer{
+        
+    }
+    
+    Response <|-- ListFineTuneEventResponse: implements
+    Response <|-- DeleteFineTuneResponse: implements
+    Response <|-- ListFineTuneResponse: implements
+    Request <|-- CreateFineTuneRequest: implements
+    ListFineTuneResponseDeserializer ..> Response: depends
+    DeleteFineTuneResponseDeserializer ..> Response: depends
+    CreateFineTuneRequestSerializer ..> Request: depends
+    ListFineTuneEventResponse o-- "*" FineTuneEvent: has-many
+    ListFineTuneResponse o-- "*" FineTuneData: has-many

@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant caller
+    participant WhoWonUFC290Async
+    participant client
+    participant CompletableFuture
+    participant EmbeddingRequest
+    participant OpenAIClient
+
+    caller->>WhoWonUFC290Async: embeddingsAsync(input)
+    activate WhoWonUFC290Async
+    WhoWonUFC290Async->>System.out: INPUT + input
+    Note over WhoWonUFC290Async: check if input is null or empty
+    alt input is null or empty
+        WhoWonUFC290Async-->>caller: return CompletableFuture
+        deactivate WhoWonUFC290Async
+    else input is not null or empty
+        WhoWonUFC290Async->>OpenAIClient: builder().setApiKey(System.getenv("OPENAI_API_KEY")).build()
+        activate OpenAIClient
+        OpenAIClient-->>client: EmbeddingRequest.builder().model("text-embedding-ada-002").input(input).build()
+        activate client
+        client-->>OpenAIClient: embeddingAsync(EmbeddingRequest)
+        deactivate client
+        OpenAIClient-->>WhoWonUFC290Async: return CompletableFuture
+        deactivate OpenAIClient
+        WhoWonUFC290Async-->>caller: CompletableFuture
+        deactivate WhoWonUFC290Async
+    end

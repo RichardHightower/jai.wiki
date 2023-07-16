@@ -1,0 +1,33 @@
+sequenceDiagram
+    participant OpenAIClient
+    participant CreateImageVariationRequest
+    participant ImageRequestSerializer
+    participant MultipartEntityBuilder
+    participant HttpRequest.Builder
+    participant HttpRequest
+    participant HttpResponse.BodyHandlers
+    participant HttpResponse
+    participant ClientResponse
+    participant ImageResponse
+
+    OpenAIClient->>ImageRequestSerializer: buildVariationForm(imageRequest)
+    ImageRequestSerializer->>MultipartEntityBuilder: buildVariationForm(imageRequest)
+    MultipartEntityBuilder-->>ImageRequestSerializer: form
+    ImageRequestSerializer->>OpenAIClient: form
+
+    Note over OpenAIClient: getContentEncodingType(form)
+    OpenAIClient->>OpenAIClient: getEncodingContentType(form)
+    OpenAIClient->>OpenAIClient: createRequestBuilderWithBody("/images/variations")
+    OpenAIClient->>HttpRequest.Builder: header("Content-Type", contentType)
+    OpenAIClient->>HttpRequest.Builder: POST(HttpRequest.BodyPublishers.ofByteArray(form.build()))
+    HttpRequest.Builder->>HttpRequest.Builder: build()
+    OpenAIClient->>HttpRequest: requestBuilder.build()
+    OpenAIClient->>httpClient: send(request, HttpResponse.BodyHandlers.ofString())
+    httpClient->>HttpResponse: response
+    OpenAIClient->>OpenAIClient: getCreateVariationImageResponse(imageRequest, response)
+    OpenAIClient->>ClientResponse: getCreateVariationImageResponse(imageRequest, response)
+    Note left of OpenAIClient: OR
+    OpenAIClient->>OpenAIClient: getErrorResponseForCreateImageVariationRequest(e, imageRequest)
+    OpenAIClient->>ClientResponse: getErrorResponseForCreateImageVariationRequest(e, imageRequest)
+    ClientResponse->>CreateImageVariationRequest: imageRequest
+    ClientResponse->>ImageResponse: getCreateVariationImageResponse(imageRequest, response)

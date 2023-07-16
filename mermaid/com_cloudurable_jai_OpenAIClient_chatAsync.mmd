@@ -1,0 +1,36 @@
+sequenceDiagram
+    participant softwareEngineer as Software Engineer
+    participant openAIClient as com.cloudurable.jai.OpenAIClient
+    participant chatRequest as ChatRequest
+    participant chatRequestSerializer as ChatRequestSerializer
+    participant httpRequestBuilder as HttpRequest.Builder
+    participant httpClient as HttpClient
+    participant httpRequest as HttpRequest
+    participant httpResponse as HttpResponse
+    participant clientResponse as ClientResponse
+    participant getChatResponse as getChatResponse
+    participant getErrorResponseForChatRequest as getErrorResponseForChatRequest
+    
+    softwareEngineer->>+openAIClient: chatAsync(chatRequest)
+    openAIClient->>+chatRequestSerializer: serialize(chatRequest)
+    activate chatRequestSerializer
+    chatRequestSerializer-->>-openAIClient: jsonRequest
+    openAIClient->>+httpRequestBuilder: createRequestBuilderWithJsonBody("/chat/completions")
+    activate httpRequestBuilder
+    httpRequestBuilder-->>-openAIClient: requestBuilder
+    openAIClient->>+httpRequestBuilder: POST(HttpRequest.BodyPublishers.ofString(jsonRequest))
+    httpRequestBuilder-->>-openAIClient: requestBuilder
+    activate openAIClient
+    openAIClient->>+httpClient: sendAsync(request, HttpResponse.BodyHandlers.ofString())
+    activate httpClient
+    httpClient-->>-openAIClient: response
+    openAIClient->>+openAIClient: getChatResponse(chatRequest, response)
+    activate openAIClient
+    openAIClient-->>-clientResponse: clientResponse
+    openAIClient-->>-softwareEngineer: clientResponse
+    deactivate openAIClient
+    openAIClient->>+openAIClient: getErrorResponseForChatRequest(e, chatRequest)
+    activate openAIClient
+    openAIClient-->>-clientResponse: clientResponse
+    openAIClient-->>-softwareEngineer: clientResponse
+    deactivate openAIClient

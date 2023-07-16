@@ -1,0 +1,14 @@
+sequenceDiagram  
+  participant MainClass as com.cloudurable.jai.examples.Main
+  participant CountDownLatch as CountDownLatch
+  participant OpenAIClient as OpenAIClient
+  participant EditRequest as EditRequest
+  participant Throwable as Throwable
+  participant System as System
+  participant TimeUnit as TimeUnit
+
+  MainClass->>CountDownLatch: new CountDownLatch(1)
+  MainClass->>OpenAIClient: OpenAIClient.builder().setApiKey(System.getenv("OPEN_AI_KEY")).build()
+  MainClass->>EditRequest: EditRequest.builder().model("text-davinci-edit-001").input("Where is u going?").instruction("Fix grammar").completionCount(3).build()
+  MainClass->>OpenAIClient: client.editAsync(request)
+  MainClass->>CountDownLatch: latch.await(10, TimeUnit.SECONDS)

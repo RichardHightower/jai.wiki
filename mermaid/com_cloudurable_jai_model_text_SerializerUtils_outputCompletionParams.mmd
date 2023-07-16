@@ -1,0 +1,34 @@
+sequenceDiagram
+    participant CommonCompletionRequest
+    participant JsonSerializer
+    participant SerializerUtils
+
+    CommonCompletionRequest ->> SerializerUtils : getFrequencyPenalty()
+    SerializerUtils ->> SerializerUtils : frequencyPenalty = chatRequest.getFrequencyPenalty()
+    alt frequencyPenalty != 0
+        SerializerUtils ->> JsonSerializer : addAttribute("frequency_penalty", frequencyPenalty)
+    end
+    CommonCompletionRequest ->> SerializerUtils : getPresencePenalty()
+    SerializerUtils ->> SerializerUtils : presencePenalty = chatRequest.getPresencePenalty()
+    alt presencePenalty != 0
+        SerializerUtils ->> JsonSerializer : addAttribute("presence_penalty", presencePenalty)
+    end
+    CommonCompletionRequest ->> SerializerUtils : getMaxTokens()
+    SerializerUtils ->> SerializerUtils : maxTokens = chatRequest.getMaxTokens()
+    alt maxTokens != 0
+        SerializerUtils ->> JsonSerializer : addAttribute("max_tokens", maxTokens)
+    end
+    CommonCompletionRequest ->> SerializerUtils : getUser()
+    SerializerUtils ->> SerializerUtils : user = chatRequest.getUser()
+    alt user != null && !user.isBlank()
+        SerializerUtils ->> JsonSerializer : addAttribute("user", user)
+    end
+    CommonCompletionRequest ->> SerializerUtils : getStop()
+    SerializerUtils ->> SerializerUtils : stop = chatRequest.getStop()
+    alt stop != null && !stop.isEmpty()
+        SerializerUtils ->> JsonSerializer : startNestedArrayAttribute("stop")
+        loop for each str in stop
+            SerializerUtils ->> JsonSerializer : addElement(str)
+        end
+        SerializerUtils ->> JsonSerializer : endArray()
+    end

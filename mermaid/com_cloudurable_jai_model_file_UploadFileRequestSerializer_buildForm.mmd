@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant UploadFileRequestSerializer
+    participant UploadFileRequest
+    participant MultipartEntityBuilder
+    
+    UploadFileRequestSerializer -> MultipartEntityBuilder: buildForm(uploadFileRequest: UploadFileRequest)
+    Note over MultipartEntityBuilder: Create form\nand add form fields
+    MultipartEntityBuilder -> form: addTextBody("purpose", uploadFileRequest.getPurpose())
+    MultipartEntityBuilder -> form: addBinaryBody("file", uploadFileRequest.getFileContents(), "application/binary", uploadFileRequest.getFileName())
+    MultipartEntityBuilder --> UploadFileRequestSerializer: form

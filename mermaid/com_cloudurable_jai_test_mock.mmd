@@ -1,0 +1,11 @@
+---
+title: Package Mock (com.cloudurable.jai.test.mock)
+---
+
+classDiagram
+    class HttpClientMock{
+        -String apiEndpoint
+        #HttpClient mockClient
+    }
+
+    HttpClient <|-- HttpClientMock: extends

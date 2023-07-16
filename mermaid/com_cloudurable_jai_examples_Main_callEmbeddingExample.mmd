@@ -1,0 +1,15 @@
+
+sequenceDiagram
+    Main->>OpenAIClient: Create instance
+    Main->>EmbeddingRequest: Create instance
+    Main->>OpenAIClient: Call embedding with EmbeddingRequest
+    OpenAIClient->>ClientResponse: Return ClientResponse
+    Main-->>ClientResponse: Retrieve EmbeddingResponse
+    ClientResponse-->>EmbeddingResponse: Get EmbeddingResponse data
+    EmbeddingResponse-->>Main: Return EmbeddingResponse data
+    Main->>Throwable: Check for exceptions
+    Throwable-->>Main: Return exception stack trace
+    Main->>ClientResponse: Check for status message
+    ClientResponse-->>Main: Return status message and code
+
+

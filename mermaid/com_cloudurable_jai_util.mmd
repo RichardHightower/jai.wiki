@@ -1,0 +1,24 @@
+---
+title: Package com.cloudurable.jai.util
+---
+
+classDiagram
+    class RequestResponseUtils{
+        
+    }
+    
+    class JsonSerializer{
+        -StringBuilder builder
+        -Stack\<Integer\> stack
+    }
+    
+    class MultipartEntityBuilder{
+        #BOUNDARY_PREFIX
+        #LINE_BREAK
+        #CONTENT_TYPE
+        #CONTENT_DISPOSITION
+        #FORM_DATA
+        #BINARY
+        -List\<Part\> parts
+        -String boundary
+    }

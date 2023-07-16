@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant Client
+    participant OpenAIClient
+    participant HttpRequest
+    participant HttpResponse
+    participant ListFineTuneResponseDeserializer
+    participant httpClient
+
+    Client->>OpenAIClient: listFineTunesAsync()
+    OpenAIClient->>OpenAIClient: createRequestBuilderGet("/fine-tunes")
+    OpenAIClient->>HttpRequest: build()
+    OpenAIClient->>httpClient: sendAsync(request, HttpResponse.BodyHandlers.ofString())
+    Note right of httpClient: Asynchronously send the HTTP request
+    Note left of httpClient: Wait for response from server
+    httpClient->>HttpResponse: Response
+    Note right of HttpResponse: Contains response body
+    HttpResponse->>ListFineTuneResponseDeserializer: response.body()
+    Note right of ListFineTuneResponseDeserializer: Deserialize the response body
+    ListFineTuneResponseDeserializer->>OpenAIClient: Deserialize response
+    OpenAIClient->>Client: CompletableFuture<ListFineTuneResponse>

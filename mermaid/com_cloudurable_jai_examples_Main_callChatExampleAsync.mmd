@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant Main
+    participant CountDownLatch
+    participant OpenAIClient
+    participant ChatRequest
+    participant Message
+    participant ClientException
+    participant Throwable
+    participant Response
+
+    Main->>CountDownLatch: latch = new CountDownLatch(1)
+    Main->>OpenAIClient: client = OpenAIClient.builder().setApiKey(System.getenv("OPEN_AI_KEY")).build()
+    Main->>ChatRequest: chatRequest = ChatRequest.builder().model("gpt-3.5-turbo").addMessage(Message.builder().content("What is AI?").role(Role.USER).build()).build()
+    Main->>OpenAIClient: client.chatAsync(chatRequest)
+    alt Chat API call succeeded
+        OpenAIClient->>Response: response
+        Response-->>Main: response
+        Response-->>Message: response.getResponse().ifPresent(chatResponse -> chatResponse.getChoices().forEach(System.out::println))
+        Response-->>Throwable: response.getException().ifPresent(Throwable::printStackTrace)
+        Response-->>Main: response.getStatusMessage().ifPresent(error)
+        Main->>CountDownLatch: latch.countDown()
+    else Chat API call failed
+        OpenAIClient->>ClientException: e
+        ClientException-->>Main: e.printStackTrace()
+        Main->>CountDownLatch: latch.countDown()
+    end
+    Main->>CountDownLatch: latch.await(10, TimeUnit.SECONDS)

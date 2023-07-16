@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant softwareEngineer as Software Engineer
+    participant openAIClient as OpenAIClient
+    participant chatRequest as ChatRequest
+    participant chatRequestSerializer as ChatRequestSerializer
+    participant httpRequestBuilder as HttpRequest.Builder
+    participant httpClient as HttpClient
+    participant httpResponse as HttpResponse
+    participant chatResponse as ChatResponse
+
+    softwareEngineer ->> openAIClient: chat(chatRequest)
+    openAIClient->> chatRequestSerializer: serialize(chatRequest)
+    chatRequestSerializer ->> jsonRequest: serialize(chatRequest)
+    openAIClient ->> httpRequestBuilder: createRequestBuilderWithJsonBody("/chat/completions")
+    httpRequestBuilder ->> requestBuilder: POST(HttpRequest.BodyPublishers.ofString(jsonRequest))
+    openAIClient ->> httpRequest: requestBuilder.build()
+    httpRequest -->> openAIClient: request
+    openAIClient ->> httpClient: httpClient.send(request, HttpResponse.BodyHandlers.ofString())
+    httpClient -->> openAIClient: response
+    openAIClient ->> chatRequest: getChatResponse(chatRequest, response)
+    chatRequest -->> openAIClient: chatResponse
+    openAIClient ->> softwareEngineer: return chatResponse
+
+    openAIClient ->> softwareEngineer: getErrorResponseForChatRequest(e, chatRequest)
+    softwareEngineer ->> chatRequest: error
+    chatRequest ->> openAIClient: error
+    openAIClient -->> softwareEngineer: error response

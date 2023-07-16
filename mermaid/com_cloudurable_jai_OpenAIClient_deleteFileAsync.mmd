@@ -1,0 +1,38 @@
+sequenceDiagram
+    participant Caller
+    participant OpenAIClient
+    participant HttpClient
+    participant HttpResponse
+    participant CompletableFuture
+    participant FileDeleteResponseDeserializer
+
+    Caller->>OpenAIClient: deleteFileAsync(String id)
+    OpenAIClient->>Caller: CompletableFuture<FileDeleteResponse>
+    activate OpenAIClient
+
+    OpenAIClient->>HttpClient: sendAsync(request, HttpResponse.BodyHandlers.ofString())
+    activate HttpClient
+
+    HttpClient->>HttpResponse: HttpResponse
+    activate HttpResponse
+
+    HttpResponse->>FileDeleteResponseDeserializer: r.body()
+    activate FileDeleteResponseDeserializer
+
+    FileDeleteResponseDeserializer-->>HttpResponse: FileDeleteResponse
+    deactivate FileDeleteResponseDeserializer
+
+    HttpResponse-->>HttpClient: FileDeleteResponse
+    deactivate HttpResponse
+
+    HttpClient-->>OpenAIClient: CompletableFuture<FileDeleteResponse>
+    deactivate HttpClient
+
+    OpenAIClient->>Caller: CompletableFuture<FileDeleteResponse>
+    deactivate OpenAIClient
+
+    alt
+        OpenAIClient->>Caller: CompletableFuture.failedFuture(e)
+    else
+        OpenAIClient->>Caller: CompletableFuture<FileDeleteResponse>
+    end

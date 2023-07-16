@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant ImageRequestSerializer
+    participant EditImageRequest
+    participant MultipartEntityBuilder
+    Note over ImageRequestSerializer: Class: com.cloudurable.jai.model.image.ImageRequestSerializer
+    Note over buildEditForm: Method: buildEditForm(EditImageRequest imageRequest)
+    ImageRequestSerializer-->>MultipartEntityBuilder: form = buildForm(imageRequest)
+    MultipartEntityBuilder-->>MultipartEntityBuilder: addTextBody("prompt", imageRequest.getPrompt())
+    MultipartEntityBuilder-->>MultipartEntityBuilder: addBinaryBody("image", imageRequest.getImageBody(), "application/binary", imageRequest.getImageFileName())
+    alt maskBody is not null
+        MultipartEntityBuilder-->>MultipartEntityBuilder: addBinaryBody("mask", imageRequest.getMaskBody(), "application/binary", imageRequest.getMaskImageFileName())
+    end
+    MultipartEntityBuilder-->>ImageRequestSerializer: return form

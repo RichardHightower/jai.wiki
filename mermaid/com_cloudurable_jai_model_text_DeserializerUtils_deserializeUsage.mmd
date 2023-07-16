@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Client
+    participant DeserializerUtils
+    participant Usage
+    participant ObjectNode
+
+    Client ->> DeserializerUtils: deserializeUsage(usageNode)
+    DeserializerUtils ->> Usage.Builder: builder = Usage.builder()
+    DeserializerUtils ->> usageNode: usageNode.getNode("completion_tokens")
+    usageNode -->> DeserializerUtils: getNodeResult
+    alt getNodeResult != null
+        DeserializerUtils ->> builder: builder.completionTokens(usageNode.getInt("completion_tokens"))
+    end
+    DeserializerUtils ->> builder: builder.promptTokens(usageNode.getInt("prompt_tokens"))
+    DeserializerUtils ->> builder: builder.totalTokens(usageNode.getInt("total_tokens"))
+    DeserializerUtils ->> builder: builder.build()
+    DeserializerUtils -->> Client: usage object

@@ -1,0 +1,33 @@
+---
+title: Package com.cloudurable.jai.model.text.embedding
+---
+classDiagram
+    class EmbeddingResponse{
+        -String object
+        -String model
+        -Usage usage
+        -List<Embedding> data
+    }
+    
+    class EmbeddingResponseDeserializer{
+
+    }
+    
+    class EmbeddingRequestSerializer{
+
+    }
+    
+    class Embedding{
+        -String object
+        -int index
+        -float[] embedding
+    }
+    
+    class EmbeddingRequest{
+        -String model
+        -List<String> input
+    }
+    
+    Response <|--- EmbeddingResponse: implements
+    Request <|--- EmbeddingRequest: implements
+    EmbeddingResponse "1" o-- "*" Embedding: has-many

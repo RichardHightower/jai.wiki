@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant WeatherFunctionCallExample
+    participant ChatRequest
+    participant ChatResponse
+    participant Message
+    participant Role
+    participant Client
+    
+    WeatherFunctionCallExample ->> ChatRequest: create chatBuilder
+    WeatherFunctionCallExample ->> ChatResponse: getChoices()
+    ChatResponse ->> Message: get(0)
+    Message ->> Message: getMessage()
+    Message ->> Message: getFunctionCall()
+    WeatherFunctionCallExample ->>+ WeatherFunctionCallExample: getFunctionResponse()
+    WeatherFunctionCallExample -->>- ChatBuilder: addMessage(Message.builder().name(functionCall.getName()).role(Role.FUNCTION).content(functionResponse).build())
+    WeatherFunctionCallExample ->> Client: chat(chatBuilder.build())
+    Client -->>- WeatherFunctionCallExample: getResponse()
+    ChatResponse ->> Message: getChoice().get(0)
+    Message ->> Message: getMessage()
+    Message ->> System.out: getContent()
+    WeatherFunctionCallExample ->>- ChatResponse: getStatusMessage().isPresent()
+    ChatResponse --> ChatResponse: getStatusMessage().orElse("")
+    ChatResponse -->> System.out: println(response.getStatusMessage().orElse(""))
+

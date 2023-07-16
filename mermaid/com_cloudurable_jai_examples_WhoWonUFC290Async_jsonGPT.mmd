@@ -1,0 +1,32 @@
+sequenceDiagram
+    participant User
+    participant com.cloudurable.jai.examples.WhoWonUFC290Async
+    participant OpenAIClient
+    participant ChatRequest
+    participant Role
+    participant Message
+    participant CompletableFuture
+
+    User->>com.cloudurable.jai.examples.WhoWonUFC290Async: jsonGPT(input, system)
+    Note over com.cloudurable.jai.examples.WhoWonUFC290Async: Create client
+    Note over com.cloudurable.jai.examples.WhoWonUFC290Async: Create chatRequest
+    com.cloudurable.jai.examples.WhoWonUFC290Async->>OpenAIClient: build()
+    Note over OpenAIClient: Set API key
+    OpenAIClient->>ChatRequest: builder()
+    Note over ChatRequest: Add SYSTEM message
+    Note over ChatRequest: Add USER message
+    ChatRequest->>Role: SYSTEM
+    Role-->>ChatRequest: Role.SYSTEM
+    ChatRequest->>Role: USER
+    Role-->>ChatRequest: Role.USER
+    ChatRequest-->>com.cloudurable.jai.examples.WhoWonUFC290Async: build()
+    com.cloudurable.jai.examples.WhoWonUFC290Async->>OpenAIClient: chatAsync(chatRequest)
+    OpenAIClient-->>com.cloudurable.jai.examples.WhoWonUFC290Async: CompletableFuture<ChatResponse>
+    com.cloudurable.jai.examples.WhoWonUFC290Async->>com.cloudurable.jai.examples.WhoWonUFC290Async: process result
+    Note over com.cloudurable.jai.examples.WhoWonUFC290Async: Check if response exists
+    com.cloudurable.jai.examples.WhoWonUFC290Async-->>User: Return result
+    alt Response exists
+        Note over com.cloudurable.jai.examples.WhoWonUFC290Async: Get first choice message
+    else Response does not exist
+        Note over com.cloudurable.jai.examples.WhoWonUFC290Async: Log error and throw exception
+    end

@@ -1,0 +1,35 @@
+sequenceDiagram
+    participant Client as OpenAIClient
+    participant HttpClient as httpClient
+    participant RequestBuilder as requestBuilder
+    participant HttpRequest
+    participant HttpResponse
+    
+    Client->>+requestBuilder: createRequestBuilderGet("/fine-tunes/{id}/events")
+    activate requestBuilder
+    requestBuilder-->>-Client: requestBuilder
+    
+    Client->>+HttpRequest: build()
+    activate HttpRequest
+    HttpRequest-->>-Client: HttpRequest
+    
+    Client->>+httpClient: sendAsync(HttpRequest, HttpResponse.BodyHandlers.ofString())
+    activate httpClient
+    httpClient-->>-Client: CompletableFuture<HttpResponse>
+    
+    Client->>+HttpResponse: body()
+    activate HttpResponse
+    HttpResponse-->>-Client: HttpResponse.body()
+    
+    Client->>+ListFineTuneEventResponseDeserializer: deserialize(String)
+    activate ListFineTuneEventResponseDeserializer
+    ListFineTuneEventResponseDeserializer-->>-Client: ListFineTuneEventResponse
+    
+    Client-->>httpClient: CompletableFuture<ListFineTuneEventResponse>
+    deactivate httpClient
+    
+    alt Exception thrown
+        Client->>+CompletableFuture: failedFuture(Exception)
+        activate CompletableFuture
+        CompletableFuture-->>-Client: CompletableFuture.failedFuture(Exception)
+    end

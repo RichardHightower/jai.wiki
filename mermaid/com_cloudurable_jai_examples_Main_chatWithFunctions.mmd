@@ -1,0 +1,51 @@
+sequenceDiagram
+    participant Main
+    participant OpenAIClient
+    participant ObjectParameter
+    participant EnumParameter
+    participant FunctionDef
+    participant JsonSerializer
+    participant ChatRequest
+    participant ChatResponse
+    participant ClientResponse
+    participant Message
+    participant Role
+    participant HashMap
+    participant Optional
+
+    Main->>+OpenAIClient: client = OpenAIClient.builder().setApiKey(System.getenv("OPENAI_API_KEY")).build()
+    Main->>FunctionDef: getCurrentWeatherFunc = FunctionDef.builder().name("get_current_weather").description("Get the current weather in a given location").setParameters(ObjectParameter.objectParamBuilder().addParameter(Parameter.builder().name("location").description("The city and state, e.g. Austin, TX").build()).addParameter(EnumParameter.enumBuilder().name("unit").enumValues("celsius", "fahrenheit").build()).required("location").build()).build()
+    Main->>HashMap: functionMap = new HashMap<>()
+    Main->>functionMap: functionMap.put("get_current_weather", objectNode -> { ... })
+    Main->>ChatRequest: chatBuilder = ChatRequest.builder().model("gpt-3.5-turbo-0613").addMessage(Message.builder().role(Role.USER).content("What's the weather like in Boston in fahrenheit?").build()).addFunction(getCurrentWeatherFunc).functionalCall(ChatRequest.AUTO)
+    loop Chat
+        Main->>OpenAIClient: chatRequest = chatBuilder.build()
+        OpenAIClient->>ClientResponse: chat = client.chat(chatRequest)
+        ClientResponse->>ChatResponse: chat.getResponse()
+        alt chat.getResponse() is present
+            ChatResponse->>ChatResponse: chatResponse -> response2
+            ChatResponse->>Message: responseMessage = chatResponse.getChoices().get(0).getMessage()
+            Message->>FunctionCall: functionCall = responseMessage.getFunctionCall()
+            alt functionCall is not null and functionMap contains functionCall
+                FunctionCall->>Java Function: functionMap.get(functionCall.getName()).apply(functionCall.getArguments())
+                Java Function-->>FunctionCall: functionResponse
+                FunctionCall->>Message: chatBuilder.addMessage(Message.builder().name(functionCall.getName()).role(Role.FUNCTION).content(functionResponse).build())
+                Message->>ChatRequest: chatBuilder.build()
+                ChatRequest->>OpenAIClient: response2 = client.chat(chatBuilder.build())
+                OpenAIClient->>ClientResponse: response2.getResponse()
+                alt response2.getResponse() is present
+                    ClientResponse->>ChatResponse: response2.getResponse()
+                    ChatResponse->>ChatResponse: chatResponse
+                    ChatResponse->>Message: message = chatResponse.getChoices().get(0).getMessage()
+                    Message-->>Main: System.out.println(message.getContent())
+                end
+                alt response2.getStatusMessage() is present
+                    ClientResponse-->>Main: System.out.println(response2.getStatusMessage().orElse(""))
+                end
+            end
+        end
+    end
+    Main-->>OpenAIClient: chat.getStatusCode().orElse(666)
+    Main-->>OpenAIClient: chat.getStatusMessage().orElse("")
+    OpenAIClient->>+Main: chat.getException()
+    Note over Main: Exception is printed if present

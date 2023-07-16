@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant WeatherFunctionCallExample
+    participant OpenAIClient
+    participant System
+    participant Exception
+    
+    WeatherFunctionCallExample->>OpenAIClient: builder()
+    OpenAIClient->>OpenAIClient: setApiKey(apiKey)
+    OpenAIClient-->>WeatherFunctionCallExample: client
+    WeatherFunctionCallExample->>WeatherFunctionCallExample: runConversation()
+    opt Exception
+        WeatherFunctionCallExample->>Exception: printStackTrace()
+    end

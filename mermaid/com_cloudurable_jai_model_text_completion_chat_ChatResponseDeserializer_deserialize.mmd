@@ -1,0 +1,39 @@
+sequenceDiagram
+    participant caller
+    participant ChatResponseDeserializer
+    participant JsonParserBuilder
+    participant JsonParser
+    participant ObjectNode
+    participant DeserializerUtils
+    participant ArrayNode
+    participant List
+    participant Instant
+    participant ChatResponse
+    participant ChatChoice
+    participant Usage
+    
+    Note over caller: Call deserialize method
+    
+    caller->>ChatResponseDeserializer: deserialize(jsonBody)
+    ChatResponseDeserializer->>JsonParserBuilder: build()
+    JsonParserBuilder->>JsonParser: parse(jsonBody)
+    JsonParser-->>ObjectNode: asObject()
+    ObjectNode-->>objectNode: getString("id")
+    ObjectNode-->>objectNode: getString("object")
+    ObjectNode-->>objectNode: getInt("created")
+    ObjectNode-->>DeserializerUtils: deserializeUsage(objectNode.getObjectNode("usage"))
+    ObjectNode-->>ArrayNode: getArrayNode("choices")
+    ArrayNode-->>choicesNode: mapObjectNode(ChatResponseDeserializer::deserializeChoice)
+    choicesNode-->>List: add element
+    List-->>ChatChoice: deserializeChoice(objectNode)
+    objectNode-->>ChatChoice: create instance
+    ChatChoice-->>choicesNode: return
+    objectNode-->>Usage: deserializeUsage(objectNode.getObjectNode("usage"))
+    DeserializerUtils-->>Usage: create instance
+    ChatResponse-->>ChatResponse: set choices(chatChoices)
+    ChatResponse-->>ChatResponse: set id(id)
+    ChatResponse-->>ChatResponse: set usage(usage)
+    ChatResponse-->>ChatResponse: set object(object)
+    ChatResponse-->>Instant: set created(Instant.ofEpochSecond(createdTime))
+    ChatResponse-->>caller: return ChatResponse.builder().choices(chatChoices).id(id).usage(usage).object(object).created(Instant.ofEpochSecond(createdTime)).build()
+

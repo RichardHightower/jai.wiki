@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant OpenAIClient
+    participant DeleteFineTuneResponse
+    participant HttpRequest
+    participant HttpResponse
+    participant RuntimeException
+    OpenAIClient->>+HttpRequest.Builder: createRequestBuilder("/models/" + id).DELETE()
+    HttpRequest.Builder->>+HttpRequest: build()
+    OpenAIClient->>+HttpRequest: send(request, HttpResponse.BodyHandlers.ofString())
+    HttpRequest->>+HttpResponse: response.body()
+    HttpResponse-->>-OpenAIClient: response
+    OpenAIClient->>+DeleteFineTuneResponseDeserializer: deserialize(response.body())
+    DeleteFineTuneResponseDeserializer-->>-OpenAIClient: deserializedResponse
+    OpenAIClient-->>-DeleteFineTuneResponse: deserializedResponse
+    Note right of HttpRequest: Exception handling
+    HttpRequest-->>-RuntimeException: Exception e

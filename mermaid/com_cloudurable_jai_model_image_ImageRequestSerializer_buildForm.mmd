@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant ImageRequestSerializer as "com.cloudurable.jai.model.image.ImageRequestSerializer"
+    participant MultipartEntityBuilder as "MultipartEntityBuilder"
+    participant ImageRequest as "ImageRequest"
+    
+    Note over ImageRequestSerializer: Class\ncom.cloudurable.jai.model.image.ImageRequestSerializer
+    Note over MultipartEntityBuilder: Class\nMultipartEntityBuilder
+    Note over ImageRequest: Class\nImageRequest
+    
+    ImageRequestSerializer -> ImageRequestSerializer: buildForm(imageRequest)
+    ImageRequestSerializer -> MultipartEntityBuilder: create()  
+    alt imageRequest.getResponseFormat() != null
+        ImageRequestSerializer -> imageRequest: getResponseFormat()  
+        imageRequest -> imageRequest: toString()  
+        MultipartEntityBuilder -> MultipartEntityBuilder: addTextBody("response_format", responseFormat.toString().toLowerCase())  
+    end
+    alt imageRequest.getSize() != null
+        ImageRequestSerializer -> imageRequest: getSize()  
+        imageRequest -> imageRequest: switch(size)  
+        imageRequest -> MultipartEntityBuilder: addTextBody("size", value)
+    end    
+    alt imageRequest.getN() !=0 && imageRequest.getN() !=1
+        ImageRequestSerializer -> imageRequest: getN()  
+        imageRequest -> MultipartEntityBuilder: addTextBody("n", value)
+    end
+    alt imageRequest.getUser() != null
+        ImageRequestSerializer -> imageRequest: getUser()  
+        imageRequest -> MultipartEntityBuilder: addTextBody("user", value)
+    end
+    ImageRequestSerializer -> MultipartEntityBuilder: return form

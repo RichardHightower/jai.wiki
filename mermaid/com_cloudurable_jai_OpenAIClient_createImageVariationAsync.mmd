@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant ClientResponse
+    participant CreateImageVariationRequest
+    participant ImageResponse
+    participant MultipartEntityBuilder
+    participant ImageRequestSerializer
+    participant HttpRequest.Builder
+    participant HttpRequest
+    participant httpClient
+    participant HttpResponse
+    participant getErrorResponseForCreateImageVariationRequest
+    participant getCreateVariationImageResponse
+    
+    OpenAIClient ->>+ CreateImageVariationRequest: createImageVariationAsync(imageRequest)
+    CreateImageVariationRequest->>MultipartEntityBuilder: buildVariationForm(imageRequest)
+    MultipartEntityBuilder->>ImageRequestSerializer: buildVariationForm(imageRequest)
+    ImageRequestSerializer->>+ form: buildVariationForm(imageRequest)
+    CreateImageVariationRequest->>OpenAIClient: getEncodingContentType(form)
+    OpenAIClient-->>-CreateImageVariationRequest: contentType
+    OpenAIClient->>+ OpenAIClient: createRequestBuilderWithBody("/images/variations")
+    OpenAIClient->>HttpRequest.Builder: header("Content-Type", contentType).POST(HttpRequest.BodyPublishers.ofByteArray(form.build()))
+    HttpRequest.Builder->>+ HttpRequest: build()
+    OpenAIClient->>httpClient: sendAsync(request, HttpResponse.BodyHandlers.ofString())
+    httpClient->>+HttpResponse: sendAsync(request, HttpResponse.BodyHandlers.ofString())
+    Note over OpenAIClient, httpClient: Asynchronous call with CompletableFuture
+    httpClient-->>-HttpResponse: response
+    Note over OpenAIClient, httpClient: Completable Future thenApply and thenExceptionally
+    httpClient-->>-CreateImageVariationRequest: Completable Future
+    CreateImageVariationRequest->>CreateImageVariationRequest: getCreateVariationImageResponse(imageRequest, response)
+    CreateImageVariationRequest->>CreateImageVariationRequest: getErrorResponseForCreateImageVariationRequest(e, imageRequest)
+    CreateImageVariationRequest->>+CreateImageVariationRequest: CompletableFuture<ClientResponse<CreateImageVariationRequest, ImageResponse>>

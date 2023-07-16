@@ -1,0 +1,32 @@
+sequenceDiagram
+    participant Client
+    participant WhoWonUFC290
+    participant OpenAIClient
+    participant ChatRequest
+    participant Message
+    participant Role
+
+    activate WhoWonUFC290
+    Client ->> WhoWonUFC290: jsonGPT(input)
+
+    WhoWonUFC290 ->> OpenAIClient: OpenAIClient.builder().setApiKey(System.getenv("OPENAI_API_KEY")).build()
+    activate OpenAIClient
+
+    OpenAIClient ->> ChatRequest: ChatRequest.builder().addMessage(Message.builder().role(Role.SYSTEM).content("All output shall be JSON").build()).addMessage(Message.builder().role(Role.USER).content(input).build()).build()
+    activate ChatRequest
+
+    ChatRequest ->> OpenAIClient: client.chat(chatRequest)
+    activate OpenAIClient
+
+    OpenAIClient -->> ChatRequest: chat
+    deactivate OpenAIClient
+    deactivate ChatRequest
+
+    alt chat.getResponse().isPresent()
+        ChatRequest -->> WhoWonUFC290: chat.getResponse().get().getChoices().get(0).getMessage().getContent()
+        deactivate WhoWonUFC290
+    else
+        ChatRequest -->> WhoWonUFC290: chat.getStatusCode().orElse(666) + "" + chat.getStatusMessage().orElse("")
+        deactivate WhoWonUFC290
+        WhoWonUFC290 ->> System.out: System.out.println("" + chat.getStatusCode().orElse(666) + "" + chat.getStatusMessage().orElse(""))
+    end

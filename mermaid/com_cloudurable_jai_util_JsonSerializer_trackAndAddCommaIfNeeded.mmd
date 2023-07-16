@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant JsonSerializer
+    participant stack
+    participant builder
+
+    JsonSerializer -> stack: pop()
+    alt count > 0
+        JsonSerializer -> builder: append(',')
+    else
+        JsonSerializer -> stack: push(count)
+    end
+    JsonSerializer -> stack: push(count)

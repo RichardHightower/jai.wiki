@@ -1,0 +1,40 @@
+---
+title: Package com.cloudurable.jai.model.text.completion.chat.function
+---
+classDiagram
+    class FunctionalCall{
+        -String name
+        -ObjectNode arguments
+    }
+
+    class Parameter{
+        -String name
+        -String description
+        -ParameterType type
+    }
+
+    class FunctionDef{
+        -String name
+        -String description
+        -ObjectParameter parameters
+    }
+
+    class ArrayParameter{
+        -ParameterType elementType
+    }
+
+    class ObjectParameter{
+        -List<Parameter> properties
+        -List<String> required
+    }
+
+    class EnumParameter{
+        -List<String> enumValues
+    }
+
+    Parameter <|-- ArrayParameter: extends
+    Parameter <|-- ObjectParameter: extends
+    Parameter <|-- EnumParameter: extends
+    FunctionDef "1" o-- "1" ObjectParameter: has-a
+    ArrayParameter <|-- Parameter: extends
+    ObjectParameter o-- "*" Parameter: has-many

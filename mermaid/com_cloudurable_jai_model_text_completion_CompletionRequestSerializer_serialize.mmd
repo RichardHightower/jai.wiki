@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant CompletionRequestSerializer
+    participant JsonSerializer
+    participant SerializerUtils
+    participant CompletionRequest
+
+    Note over CompletionRequestSerializer: serialize(request: CompletionRequest) : String
+    alt Start JSON request body
+        CompletionRequestSerializer->JsonSerializer: jsonBodyBuilder.startObject()
+        JsonSerializer-->SerializerUtils: SerializerUtils.outputModel(request, jsonBodyBuilder)
+        JsonSerializer->SerializerUtils: SerializerUtils.outputTextParams(request, jsonBodyBuilder)
+        JsonSerializer->SerializerUtils: SerializerUtils.outputCompletionParams(request, jsonBodyBuilder)
+    else Add attributes
+        JsonSerializer-->CompletionRequest: request.getPrompt()
+        JsonSerializer-->CompletionRequest: request.getSuffix()
+        JsonSerializer-->CompletionRequest: request.isEcho()
+        JsonSerializer-->CompletionRequest: request.getLogprobs()
+        JsonSerializer-->CompletionRequest: request.isStream()
+        JsonSerializer-->CompletionRequest: request.getBestOf()
+    end
+    CompletionRequestSerializer->JsonSerializer: jsonBodyBuilder.endObject()
+    JsonSerializer-->CompletionRequestSerializer: jsonBodyBuilder.toString()

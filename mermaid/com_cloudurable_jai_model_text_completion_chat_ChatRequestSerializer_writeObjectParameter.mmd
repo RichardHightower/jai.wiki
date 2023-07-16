@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant jsonBodyBuilder
+    participant op
+    participant parameter
+    participant enumValue
+    jsonBodyBuilder->>jsonBodyBuilder: startNestedObjectAttribute("parameters")
+    jsonBodyBuilder->>jsonBodyBuilder: addAttribute("type", op.getType().toString().toLowerCase())
+    jsonBodyBuilder->>jsonBodyBuilder: startNestedObjectAttribute("properties")
+    loop for parameter in op.getProperties()
+        jsonBodyBuilder->>jsonBodyBuilder: startNestedObjectAttribute(parameter.getName())
+        jsonBodyBuilder->>jsonBodyBuilder: addAttribute("type", parameter.getType().toString().toLowerCase())
+        alt parameter is an instance of EnumParameter
+            jsonBodyBuilder->>jsonBodyBuilder: startNestedArrayAttribute("enum")
+            loop for enumValue in ((EnumParameter) parameter).getEnumValues()
+                jsonBodyBuilder->>jsonBodyBuilder: addElement(enumValue)
+            end
+            jsonBodyBuilder->>jsonBodyBuilder: endArray()
+        end
+        jsonBodyBuilder->>jsonBodyBuilder: endObject()
+    end
+    jsonBodyBuilder->>jsonBodyBuilder: endObject()
+    jsonBodyBuilder->>jsonBodyBuilder: startNestedArrayAttribute("required")
+    loop for req in op.getRequired()
+        jsonBodyBuilder->>jsonBodyBuilder: addElement(req)
+    end
+    jsonBodyBuilder->>jsonBodyBuilder: endArray()

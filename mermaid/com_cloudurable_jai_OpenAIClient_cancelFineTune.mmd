@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant A as Client
+    participant B as OpenAIClient
+    participant C as HttpRequest
+    participant D as HttpResponse
+    participant E as FineTuneDataDeserializer
+
+    A->>B: cancelFineTune(id)
+    B->>C: createRequestBuilder("/fine-tunes/{id}/cancel")
+    C->>C: POST(HttpRequest.BodyPublishers.ofString(""))
+    B->>C: build()
+    C->>B: request
+    B->>B: send(request, HttpResponse.BodyHandlers.ofString())
+    B->>D: response
+    D->>E: response.body()
+    E-->>B: FineTuneData

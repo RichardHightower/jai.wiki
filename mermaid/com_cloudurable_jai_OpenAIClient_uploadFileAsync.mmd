@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant C as com.cloudurable.jai.OpenAIClient
+    participant U as UploadFileRequest
+    participant M as MultipartEntityBuilder
+    participant R as Request
+    participant H as HttpRequest
+    participant HR as HttpResponse
+    participant RU as RequestResponseUtils
+    participant CF as CompletableFuture
+
+    C ->> M: buildForm(uploadFileRequest)
+    M ->> U: buildForm(uploadFileRequest)
+    C ->> U: getEncodingContentType(form)
+    C ->> H: createRequestBuilderWithBody("/files")
+    H ->> M: ofByteArray(form.build())
+    H ->> H: POST(HttpRequest.BodyPublishers.ofByteArray(form.build()))
+    H ->> R: build()
+    C ->> httpClient: sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+    httpClient ->> HR: sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+    HR ->> R: Request response
+    HR ->> RU: getFileUploadResponse(uploadFileRequest, r)
+    RU ->> CF: thenApply()
+    HR ->> RU: getErrorResponseForUploadFileRequest(e, uploadFileRequest)
+    RU ->> CF: exceptionally()
+    CF -->> C: return CompletableFuture
+    C ->> CF: CompletableFuture
+

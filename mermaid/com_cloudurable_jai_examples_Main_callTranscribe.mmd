@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant Main
+    participant OpenAIClient
+    participant File
+    participant Files
+    participant TranscriptionRequest
+    participant ClientResponse
+    participant AudioResponse
+    Main->>OpenAIClient: builder()
+    OpenAIClient->>OpenAIClient: setApiKey()
+    OpenAIClient->>OpenAIClient: build()
+    Main->>File: File("test.m4a")
+    File->>Files: readAllBytes(file.toPath())
+    Main->>TranscriptionRequest: builder()
+    TranscriptionRequest->>TranscriptionRequest: model("whisper-1")
+    TranscriptionRequest->>TranscriptionRequest: prompt("Write up notes")
+    TranscriptionRequest->>TranscriptionRequest: language("en")
+    TranscriptionRequest->>TranscriptionRequest: file(bytes)
+    Main->>OpenAIClient: transcribe(request)
+    OpenAIClient->>ClientResponse: transcribe(request)
+    ClientResponse->>ClientResponse: getResponse()
+    ClientResponse->>System.out: println(r.getBody())
+    ClientResponse->>ClientResponse: getException()
+    ClientResponse->>Throwable: printStackTrace()
+    ClientResponse->>ClientResponse: getStatusMessage()
+    ClientResponse->>System.out: printf("status message %s %d %n", error, response.getStatusCode().orElse(0))

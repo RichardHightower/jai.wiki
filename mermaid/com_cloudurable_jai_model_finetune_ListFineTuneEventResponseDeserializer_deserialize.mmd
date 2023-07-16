@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant Deserialize
+    participant Builder
+    participant JsonParser
+    participant ObjectNode
+
+    Note over Deserialize: com.cloudurable.jai.model.finetune.ListFineTuneEventResponseDeserializer.deserialize method
+
+    Deserialize ->> Builder: Create builder object
+    Deserialize ->> JsonParser: Create jsonParser object
+    Deserialize ->> JsonParser: Parse json
+    JsonParser -->> ObjectNode: Get object node from parsed json
+    Deserialize ->> Builder: Set object property
+    ObjectNode -->> Deserialize: Get array node from object node
+    Deserialize ->> Deserialize: Call getEventData method
+    loop for each element in array
+        Note over Deserialize: Iterate over array elements
+        Deserialize ->> Builder: Add event data to builder
+    end
+    Deserialize ->> Builder: Build ListFineTuneEventResponse object
+    Builder -->> Deserialize: Return built object
+
